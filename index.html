@@ -230,15 +230,26 @@ function mapRows(headers,rows,file){
  }
  return out;
 }
+function applyImportedHistory(){
+ const rows=load(historyRowsKey,[]);
+ if(!rows.length)return;
+ const sorted=rows.slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const latest=k=>{for(let i=sorted.length-1;i>=0;i--){const n=sorted[i][k];if(typeof n==='number'&&Number.isFinite(n))return n}return null};
+ const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',kcal:'calories'};
+ let used=0;
+ for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=target==='strain'?+n.toFixed(1):target==='sleep'?+n.toFixed(1):Math.round(n*10)/10;used++;}else if(['rec','strain','hrv','rhr','sleep','kcal'].includes(target))data[target]='--';}
+ if(used){data.tag='IMPORTED DATA';update();}
+}
 function importedSummary(){
  const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
  const files=all.length,dates=rows.map(x=>x.date).filter(Boolean).sort();
  $('importStatus').textContent=files?files+' CSV file(s) saved on this device.':'No history imported yet.';
- if(!rows.length){$('historySummary').textContent=files?'Files saved. No dated metric rows were recognized in these CSVs.':'After importing, your past WHOOP metrics will appear here.';return}
+ if(!rows.length){$('historySummary').textContent=files?'Files saved, but no dated metric records were recognized. Check that you selected WHOOP CSV export files.':'After importing, your past WHOOP metrics will appear here.';return}
  const vals=k=>rows.map(x=>x[k]).filter(x=>typeof x==='number'&&Number.isFinite(x));
  const mean=k=>{const a=vals(k);return a.length?(a.reduce((s,n)=>s+n,0)/a.length):null};
  const fmt=(n,d=0)=>n==null?'—':n.toFixed(d);
  $('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
+ applyImportedHistory();
 }
 $('importWhoop')?.addEventListener('click',()=>$('whoopFiles').click());
 $('whoopFiles').onchange=async e=>{
@@ -255,7 +266,7 @@ $('whoopFiles').onchange=async e=>{
    const normalized=mapRows(headers,dataRows,file.name);mapped.push(...normalized);recognized+=normalized.length;
   }catch(err){console.error('WHOOP import failed',file.name,err)}
  }
- save(importedKey,all);save(historyRowsKey,mapped);importedSummary();
+ save(importedKey,all);save(historyRowsKey,mapped);importedSummary();applyImportedHistory();
  if(added)$('importStatus').textContent+=' Added '+added+' file(s); recognized '+recognized.toLocaleString()+' dated metric records.';
  else $('importStatus').textContent+=' No new files; selected files were already imported.';
  e.target.value='';
