@@ -27,7 +27,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d0f0d;border-top:1px solid #222;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:10px 0;font-size:10px;font-weight:700;color:#777}nav button svg{display:block;margin:0 auto 3px}nav button.on{color:var(--g)}
 #onboarding{position:fixed;inset:0;z-index:20;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 30px;display:none}#onboarding.on{display:block}#onboarding .wrap{max-width:430px;margin:auto}#onboarding input{box-sizing:border-box;width:100%;background:#161a17;border:1px solid #303832;border-radius:11px;padding:13px;color:#fff;font:inherit;margin:5px 0 13px}#onboarding label{display:block;color:#a0a5a1;font-size:13px;font-weight:650}#onboarding h1{margin:12px 0 8px}#onboarding .step{display:none}#onboarding .step.on{display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
-<body><div id="onboarding"><div class="wrap"><div style="color:var(--g);font-weight:850;letter-spacing:1px">WHOOP-KILLER</div><div class="step on" id="profileStep"><h1>Create your profile</h1><p class="sub">Set up your personal performance dashboard.</p><form id="createProfile"><label>Full name<input name="name" autocomplete="name" required placeholder="Your name"></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required placeholder="Age"></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required placeholder="Weight"></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required placeholder="Height"></label><label>Country<input name="country" autocomplete="country-name" required placeholder="Country"></label><label>City / region<input name="location" autocomplete="address-level2" required placeholder="Where you are from"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label><button class="go" type="submit">Create profile</button><p class="dim" style="font-size:12px">This preview saves profile details on this device. Secure accounts and sign-in across devices need a connected authentication service.</p></form></div><div class="step" id="connectStep"><h1>Connect your WHOOP</h1><p class="sub">Your profile is ready. Now connect your band to start receiving live heart-rate data.</p><button class="go" id="startConnect">Connect WHOOP by Bluetooth</button><button class="go" id="skipConnect" style="background:#252b26;color:#fff">Do this later</button><p class="dim" id="setupStatus"></p></div></div></div><main></main><nav></nav>
+<body><div id="onboarding"><div class="wrap"><div style="color:var(--g);font-weight:850;letter-spacing:1px">WHOOP-KILLER</div><div class="step on" id="profileStep"><h1>Create your profile</h1><p class="sub">Set up your personal performance dashboard.</p><form id="createProfile"><label>Full name<input name="name" autocomplete="name" required placeholder="Your name"></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required placeholder="Age"></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required placeholder="Weight"></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required placeholder="Height"></label><label>Country<input name="country" autocomplete="country-name" required placeholder="Country"></label><label>City / region<input name="location" autocomplete="address-level2" required placeholder="Where you are from"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" style="flex:1;min-width:0"><button type="button" class="go" id="toggleSignupPassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Create profile</button><p class="dim" style="font-size:12px">This preview saves profile details on this device. Secure accounts and sign-in across devices need a connected authentication service.</p></form></div><div class="step" id="connectStep"><h1>Connect your WHOOP</h1><p class="sub">Your profile is ready. Now connect your band to start receiving live heart-rate data.</p><button class="go" id="startConnect">Connect WHOOP by Bluetooth</button><button class="go" id="skipConnect" style="background:#252b26;color:#fff">Do this later</button><p class="dim" id="setupStatus"></p></div></div></div><main></main><nav></nav>
 <script>
 const I={Today:'M3 11 12 3l9 8M5 10v10h14V10',Sleep:'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10',Recovery:'M12 20S3 14 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 14 12 20 12 20',Strain:'M12 3c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 2 2s2-3 1-8',Profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0',kcal:'M13 2 5 14h6l-1 8 9-13h-6z',hrv:'M2 12h4l3-8 5 16 3-8h5',steps:'M13 4h.1M9 21l3-6-2-3 1-5 3 4h3M11 7l-4 3M13 14l2 7',rest:'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6',lungs:'M12 3v9M9 8c-4 1-6 8-5 12 3 1 6-1 6-4zM15 8c4 1 6 8 5 12-3 1-6-1-6-4z',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z'};
 const icon=(n,c='g')=>`<svg style="color:var(--${c})" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
@@ -53,13 +53,13 @@ page('Recovery','Understand how your body is recovering',
 page('Strain','Your daily activity and energy',
  `<div class="card hero">${icon('Strain','o')}${v('strain','')}<small>DAILY STRAIN / 21</small>${bar('Daily strain','strain','o')}</div><h2>Energy expenditure</h2>${tile('kcal','CALORIES BURNED','kcal','kcal','o')}<h2>Activity</h2>`+grid(steps,tile('rest','REST','rest','hours')))+
 page('Profile','Your account and app settings',
- `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>ADD YOUR DATA</h2><div class="card" style="border:1px solid var(--g);padding:18px"><div style="font-size:23px;font-weight:850;margin-bottom:8px">＋ Add past WHOOP data</div><p class="dim">Choose the CSV files from your WHOOP data export. On iPhone, unzip the export first in Files.</p><input id="whoopFiles" type="file" accept=".csv,text/csv" multiple style="display:block;width:100%;margin:12px 0;color:#fff;font-size:13px"><p class="dim" id="importStatus">No history imported yet.</p><div id="historySummary" class="dim" style="margin-top:12px"></div><button class="go" id="exportWhoop" style="background:#252b26;color:#fff">Export imported data</button></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>WHOOP HISTORY</h2><div class="card"><p class="dim">Your historical WHOOP data upload is available above under Add Your Data.</p></div><h2>Settings</h2><label class="card" style="display:flex;justify-content:space-between">Notifications<input type="checkbox" checked></label>`);
+ `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>ADD YOUR DATA</h2><div class="card" style="border:1px solid var(--g);padding:18px"><div style="font-size:23px;font-weight:850;margin-bottom:8px">＋ Add past WHOOP data</div><p class="dim">Choose the CSV files from your WHOOP data export. On iPhone, unzip the export first in Files.</p><input id="whoopFiles" type="file" accept=".csv,text/csv" multiple style="display:block;width:100%;margin:12px 0;color:#fff;font-size:13px"><p class="dim" id="importStatus">No history imported yet.</p><div id="historySummary" class="dim" style="margin-top:12px"></div><button class="go" id="exportWhoop" style="background:#252b26;color:#fff">Export imported data</button></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Your account</h2><div class="card"><b id="accountName">Profile not loaded</b><p class="dim" id="accountEmail"></p><p class="dim">Your profile and imported WHOOP history are saved in this browser on this device.</p><button class="go" id="editAccount" type="button">Edit profile details</button></div><h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>WHOOP HISTORY</h2><div class="card"><p class="dim">Your historical WHOOP data upload is available above under Add Your Data.</p></div><h2>Settings</h2><label class="card" style="display:flex;justify-content:space-between">Notifications<input type="checkbox" checked></label>`);
 
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-let data={tag:'DEMO DATA',rec:78,sleep:7.7,strain:12.4,kcal:2140,rhr:52,hrv:68,steps:8420,rest:8.5,score:87,vo2:'--',stress:load('stress',5)+'/10'};
+let data={tag:'DEMO DATA',rec:78,sleep:7.7,strain:12.4,kcal:2140,rhr:52,hrv:68,steps:8420,rest:8.5,score:87,vo2:'--',stress:load('stress',5)+'/10'};const savedImported=load('wk_dashboard_imported_v1',null);if(savedImported)data={...data,...savedImported};
 let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
 
 function update(){
@@ -211,34 +211,37 @@ function dateValue(v){
  return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):null;
 }
 function mapRows(headers,rows,file){
- const dateI=findCol(headers,['cycle start time','cycle start','start date','date','sleep start time','start']);
- const recI=findCol(headers,['recovery score %','recovery score','recovery']);
- const strainI=findCol(headers,['day strain','strain']);
- const hrvI=findCol(headers,['hrv rmssd (ms)','heart rate variability (ms)','hrv','rmssd']);
- const rhrI=findCol(headers,['resting heart rate (bpm)','resting heart rate','resting hr','rhr']);
- const sleepI=findCol(headers,['asleep duration (min)','total sleep time (min)','sleep duration','total sleep','sleep hours']);
- const calI=findCol(headers,['energy burned (cal)','calories','energy burned']);
+ const dateI=findCol(headers,['cycle start time','cycle start','cycle date','start date','date','sleep start time','start','day']);
+ const recI=findCol(headers,['recovery score %','recovery score','recovery %','recovery']);
+ const strainI=findCol(headers,['day strain','strain score','strain']);
+ const hrvI=findCol(headers,['hrv rmssd (ms)','hrv rmssd','heart rate variability (ms)','average hrv','hrv','rmssd']);
+ const rhrI=findCol(headers,['resting heart rate (bpm)','resting heart rate','resting hr','resting heart rate (bpm)','rhr']);
+ const sleepI=findCol(headers,['asleep duration (min)','total sleep time (min)','sleep duration (min)','sleep duration','total sleep','sleep hours','hours asleep']);
+ const calI=findCol(headers,['energy burned (cal)','energy burned (kcal)','calories burned','calories','energy burned']);
  const respI=findCol(headers,['respiratory rate (rpm)','respiratory rate']);
  const workoutI=findCol(headers,['activity name','sport','workout name','activity']);
  const out=[];
  for(const row of rows){
-  const date=dateValue(row[dateI]);
-  if(!date)continue;
+  const date=dateValue(row[dateI]);if(!date)continue;
   const get=i=>i<0?null:number(row[i]);
   let sleep=get(sleepI);if(sleep!=null&&sleep>30)sleep=+(sleep/60).toFixed(2);
-  out.push({date,recovery:get(recI),strain:get(strainI),hrv:get(hrvI),rhr:get(rhrI),sleepHours:sleep,calories:get(calI),respiratoryRate:get(respI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
+  const rec=get(recI),strain=get(strainI),hrv=get(hrvI),rhr=get(rhrI),cal=get(calI);
+  if([rec,strain,hrv,rhr,sleep,cal].every(x=>x==null))continue;
+  out.push({date,recovery:rec,strain,hrv,rhr,sleepHours:sleep,calories:cal,respiratoryRate:get(respI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
  }
  return out;
 }
 function applyImportedHistory(){
  const rows=load(historyRowsKey,[]);
  if(!rows.length)return;
- const sorted=rows.slice().sort((a,b)=>a.date.localeCompare(b.date));
- const latest=k=>{for(let i=sorted.length-1;i>=0;i--){const n=sorted[i][k];if(typeof n==='number'&&Number.isFinite(n))return n}return null};
+ const byDate={};
+ for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','strain','hrv','rhr','sleepHours','calories','respiratoryRate'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
+ const sorted=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
+ const latest=k=>{for(let i=sorted.length-1;i>=0;i--)if(typeof sorted[i][k]==='number')return sorted[i][k];return null};
  const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',kcal:'calories'};
  let used=0;
- for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=target==='strain'?+n.toFixed(1):target==='sleep'?+n.toFixed(1):Math.round(n*10)/10;used++;}else if(['rec','strain','hrv','rhr','sleep','kcal'].includes(target))data[target]='--';}
- if(used){data.tag='IMPORTED DATA';update();}
+ for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=Math.round(n*10)/10;used++;}}
+ if(used){data.tag='IMPORTED DATA';save('wk_dashboard_imported_v1',data);update();}
 }
 function importedSummary(){
  const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
@@ -285,6 +288,9 @@ const gate=$('onboarding');
 function finishSetup(){gate.classList.remove('on');document.querySelector('main').style.display='';document.querySelector('nav').style.display='';}
 if(!existingProfile){gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';}
 $('createProfile').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email:String(f.get('email')).trim()};save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});$('profileStep').classList.remove('on');$('connectStep').classList.add('on');};
+$('toggleSignupPassword').onclick=()=>{const input=$('signupPassword');const visible=input.type==='password';input.type=visible?'text':'password';$('toggleSignupPassword').textContent=visible?'Hide':'Show';};
+const account=load(profileKey,null);if(account){$('accountName').textContent=account.name||'WHOOP-KILLER member';$('accountEmail').textContent=account.email||'';}
+$('editAccount').onclick=()=>{gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';$('profileStep').classList.add('on');$('connectStep').classList.remove('on');const f=$('createProfile');for(const [k,v] of Object.entries(account||{})){if(f.elements[k])f.elements[k].value=v;}};
 $('startConnect').onclick=()=>{$('setupStatus').textContent='Opening Bluetooth device selection…';finishSetup();$('connect').click();};
 $('skipConnect').onclick=finishSetup;
 if(existingProfile){const p=$('Profile');if(p){const card=document.createElement('div');card.innerHTML='<h2>Your profile</h2><div class="card"><b></b><p class="dim"></p><p class="dim"></p><p class="dim"></p></div>';card.querySelector('b').textContent=existingProfile.name;const ps=card.querySelectorAll('p');ps[0].textContent=existingProfile.age+' years · '+existingProfile.weight+' kg · '+existingProfile.height+' cm';ps[1].textContent=existingProfile.location+', '+existingProfile.country;ps[2].textContent=existingProfile.email;p.appendChild(card);}}
