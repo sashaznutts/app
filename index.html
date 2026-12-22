@@ -64,7 +64,7 @@ let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
 
 function update(){
  document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;
-  if(k.endsWith('p')){const x=data[k.slice(0,-1)];e.textContent=x==='--'?'--':Math.round(k==='strainp'?x/21*100:x)+'%'}else e.textContent=data[k]});
+  if(!(k in data)){const x=data[k.slice(0,-1)];e.textContent=x==='--'?'--':Math.round(k==='strainp'?x/21*100:x)+'%'}else e.textContent=data[k]});
  document.querySelectorAll('[data-bar]').forEach(e=>{const k=e.dataset.bar;e.style.width=(+data[k]||0)/(k==='strain'?21:100)*100+'%'});
 }
 function show(name){
