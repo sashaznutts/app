@@ -53,7 +53,7 @@ page('Recovery','Understand how your body is recovering',
 page('Strain','Your daily activity and energy',
  `<div class="card hero">${icon('Strain','o')}${v('strain','')}<small>DAILY STRAIN / 21</small>${bar('Daily strain','strain','o')}</div><h2>Energy expenditure</h2>${tile('kcal','CALORIES BURNED','kcal','kcal','o')}<h2>Activity</h2>`+grid(steps,tile('rest','REST','rest','hours')))+
 page('Profile','Your account and app settings',
- `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>WHOOP history</h2><div class="card"><b>Import your WHOOP export</b><p class="dim">Choose CSV files from the ZIP you downloaded from WHOOP. Your files stay on this device.</p><input id="whoopFiles" type="file" accept=".csv,text/csv" multiple style="display:none"><button class="go" id="importWhoop">Import WHOOP CSV files</button><p class="dim" id="importStatus">No history imported yet.</p><button class="go" id="exportWhoop" style="background:#252b26;color:#fff">Export imported data</button></div><h2>Settings</h2><label class="card" style="display:flex;justify-content:space-between">Notifications<input type="checkbox" checked></label>`);
+ `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>WHOOP history</h2><div class="card"><b>Import your past WHOOP data</b><p class="dim">Download your WHOOP export, unzip it in the Files app, then select the CSV files here. We will read your past recovery, HRV, resting heart rate, strain, sleep and workout data where available. Your data stays on this device.</p><input id="whoopFiles" type="file" accept=".csv,text/csv" multiple style="display:none"><button class="go" id="importWhoop">Import historical CSV files</button><p class="dim" id="importStatus">No history imported yet.</p><div id="historySummary" class="dim" style="margin-top:12px"></div><button class="go" id="exportWhoop" style="background:#252b26;color:#fff">Export imported data</button></div><h2>Settings</h2><label class="card" style="display:flex;justify-content:space-between">Notifications<input type="checkbox" checked></label>`);
 
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -180,10 +180,9 @@ read=function(x){
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&device)navigator.wakeLock?.request('screen').catch(()=>{})});
 
-// Preserve WHOOP CSV exports locally. Raw records are not misrepresented as
-// proprietary WHOOP scores; parsing into dashboard metrics requires mapping
-// each export's documented columns.
+// Import WHOOP's official CSV export and normalize historical metrics.
 const importedKey='whoop_import_v1';
+const historyRowsKey='whoop_history_rows_v1';
 function parseCSV(text){
  const rows=[];let row=[],field='',quoted=false;
  for(let i=0;i<text.length;i++){
@@ -191,39 +190,80 @@ function parseCSV(text){
   if(quoted){if(ch==='"'&&next==='"'){field+='"';i++}else if(ch==='"')quoted=false;else field+=ch}
   else if(ch==='"')quoted=true;
   else if(ch===','){row.push(field);field=''}
-  else if(ch==='\\n'){row.push(field);rows.push(row);row=[];field=''}
-  else if(ch!=='\\r')field+=ch;
+  else if(ch==='\n'){row.push(field);rows.push(row);row=[];field=''}
+  else if(ch!=='\r')field+=ch;
  }
  if(field.length||row.length){row.push(field);rows.push(row)}
  return rows;
 }
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function findCol(headers,terms){
+ const hs=headers.map(norm);
+ for(const term of terms){const t=norm(term);let i=hs.findIndex(h=>h===t);if(i>=0)return i}
+ for(const term of terms){const t=norm(term);let i=hs.findIndex(h=>h.includes(t));if(i>=0)return i}
+ return -1;
+}
+function number(v){if(v==null||v==='')return null;const n=Number(String(v).replace(/[% ,]/g,''));return Number.isFinite(n)?n:null}
+function dateValue(v){
+ if(!v)return null;
+ const n=Date.parse(v);if(Number.isFinite(n))return new Date(n).toISOString().slice(0,10);
+ const m=String(v).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+ return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):null;
+}
+function mapRows(headers,rows,file){
+ const dateI=findCol(headers,['cycle start time','cycle start','start date','date','sleep start time','start']);
+ const recI=findCol(headers,['recovery score %','recovery score','recovery']);
+ const strainI=findCol(headers,['day strain','strain']);
+ const hrvI=findCol(headers,['hrv rmssd (ms)','heart rate variability (ms)','hrv','rmssd']);
+ const rhrI=findCol(headers,['resting heart rate (bpm)','resting heart rate','resting hr','rhr']);
+ const sleepI=findCol(headers,['asleep duration (min)','total sleep time (min)','sleep duration','total sleep','sleep hours']);
+ const calI=findCol(headers,['energy burned (cal)','calories','energy burned']);
+ const respI=findCol(headers,['respiratory rate (rpm)','respiratory rate']);
+ const workoutI=findCol(headers,['activity name','sport','workout name','activity']);
+ const out=[];
+ for(const row of rows){
+  const date=dateValue(row[dateI]);
+  if(!date)continue;
+  const get=i=>i<0?null:number(row[i]);
+  let sleep=get(sleepI);if(sleep!=null&&sleep>30)sleep=+(sleep/60).toFixed(2);
+  out.push({date,recovery:get(recI),strain:get(strainI),hrv:get(hrvI),rhr:get(rhrI),sleepHours:sleep,calories:get(calI),respiratoryRate:get(respI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
+ }
+ return out;
+}
 function importedSummary(){
- const all=load(importedKey,[]),files=all.length,rows=all.reduce((n,x)=>n+x.rows.length,0);
- $('importStatus').textContent=files?files+' file(s), '+rows.toLocaleString()+' data row(s) saved on this device.':'No history imported yet.';
+ const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
+ const files=all.length,dates=rows.map(x=>x.date).filter(Boolean).sort();
+ $('importStatus').textContent=files?files+' CSV file(s) saved on this device.':'No history imported yet.';
+ if(!rows.length){$('historySummary').textContent=files?'Files saved. No dated metric rows were recognized in these CSVs.':'After importing, your past WHOOP metrics will appear here.';return}
+ const vals=k=>rows.map(x=>x[k]).filter(x=>typeof x==='number'&&Number.isFinite(x));
+ const mean=k=>{const a=vals(k);return a.length?(a.reduce((s,n)=>s+n,0)/a.length):null};
+ const fmt=(n,d=0)=>n==null?'—':n.toFixed(d);
+ $('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
 }
 $('importWhoop').onclick=()=>$('whoopFiles').click();
 $('whoopFiles').onchange=async e=>{
  const files=[...(e.target.files||[])];if(!files.length)return;
- $('importStatus').textContent='Reading export files…';
+ $('importStatus').textContent='Reading WHOOP export…';
  const all=load(importedKey,[]),known=new Set(all.map(x=>x.name+'|'+x.size));
- let added=0,total=0;
+ const mapped=load(historyRowsKey,[]);let added=0,recognized=0;
  for(const file of files){
   if(known.has(file.name+'|'+file.size))continue;
   try{
-   const rows=parseCSV(await file.text()),headers=rows.shift()||[];
-   const record={name:file.name,size:file.size,importedAt:new Date().toISOString(),headers,rows:rows.filter(r=>r.some(v=>v.trim()))};
-   all.push(record);added++;total+=record.rows.length;
+   const parsed=parseCSV(await file.text()),headers=parsed.shift()||[],dataRows=parsed.filter(r=>r.some(v=>v.trim()));
+   const record={name:file.name,size:file.size,importedAt:new Date().toISOString(),headers,rows:dataRows};
+   all.push(record);added++;
+   const normalized=mapRows(headers,dataRows,file.name);mapped.push(...normalized);recognized+=normalized.length;
   }catch(err){console.error('WHOOP import failed',file.name,err)}
  }
- save(importedKey,all);importedSummary();
- if(added)$('importStatus').textContent+=' Added '+added+' file(s) ('+total.toLocaleString()+' rows).';
+ save(importedKey,all);save(historyRowsKey,mapped);importedSummary();
+ if(added)$('importStatus').textContent+=' Added '+added+' file(s); recognized '+recognized.toLocaleString()+' dated metric records.';
  else $('importStatus').textContent+=' No new files; selected files were already imported.';
  e.target.value='';
 };
 $('exportWhoop').onclick=()=>{
- const all=load(importedKey,[]);
+ const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
  if(!all.length){$('importStatus').textContent='There is no imported history to export yet.';return}
- const blob=new Blob([JSON.stringify({format:'whoop-killer-history-v1',exportedAt:new Date().toISOString(),files:all},null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({format:'whoop-killer-history-v2',exportedAt:new Date().toISOString(),files:all,normalizedHistory:rows},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-imported-history.json';a.click();URL.revokeObjectURL(url);
 };
 importedSummary();
