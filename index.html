@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>WHOOP-KILLER</title>
+<style>
+:root{color-scheme:dark;--g:#34e055;--o:#f08632;--r:#ee2c4a;--c:#3ec9ea}
+body{margin:0;background:#000;color:#fff;font:15px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(100px + env(safe-area-inset-bottom))}
+section{display:none}section.on{display:block}
+h1{font-size:32px;font-weight:800;margin:0}h2{font-size:18px;font-weight:800;margin:26px 0 12px}
+.sub,small,.dim{color:#8b908c}
+.tag{color:var(--o);font-size:11px;font-weight:800;margin:18px 0}
+.card{background:#161a17;border:1px solid #222723;border-radius:18px;padding:16px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.top{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#8b908c}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.val{font-size:27px;font-weight:800;margin-top:12px}.val small{font-size:12px;margin-left:5px;font-weight:600}
+.hero{text-align:center;padding:24px 16px}.hero .val{font-size:52px}
+.row{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:14px 0 8px;text-align:left}
+.bar{height:6px;border-radius:3px;background:#2a2f2b;overflow:hidden}.bar i{display:block;height:100%}
+button{font:inherit;color:inherit;border:0;background:none}
+.go{width:100%;background:var(--g);color:#000;font-weight:800;border-radius:12px;padding:13px;margin-top:14px}
+#connect{width:100%;display:flex;gap:14px;align-items:center;text-align:left}#connect span{flex:1}
+input[type=range]{width:100%;accent-color:var(--g)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d0f0d;border-top:1px solid #222;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:10px 0;font-size:10px;font-weight:700;color:#777}nav button svg{display:block;margin:0 auto 3px}nav button.on{color:var(--g)}
+</style>
+<body><main></main><nav></nav>
+<script>
+const I={Today:'M3 11 12 3l9 8M5 10v10h14V10',Sleep:'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10',Recovery:'M12 20S3 14 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 14 12 20 12 20',Strain:'M12 3c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 2 2s2-3 1-8',Profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0',kcal:'M13 2 5 14h6l-1 8 9-13h-6z',hrv:'M2 12h4l3-8 5 16 3-8h5',steps:'M13 4h.1M9 21l3-6-2-3 1-5 3 4h3M11 7l-4 3M13 14l2 7',rest:'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6',lungs:'M12 3v9M9 8c-4 1-6 8-5 12 3 1 6-1 6-4zM15 8c4 1 6 8 5 12-3 1-6-1-6-4z',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z'};
+const icon=(n,c='g')=>`<svg style="color:var(--${c})" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
+const v=(k,u)=>`<div class="val"><span data-k="${k}"></span><small>${u}</small></div>`;
+const tile=(n,label,k,u,c)=>`<div class="card"><div class="top">${icon(n,c)}<span>${label}</span></div>${v(k,u)}</div>`;
+const bar=(label,k,c='g')=>`<div class="row"><span>${label}</span><span style="color:var(--${c})" data-k="${k}p"></span></div><div class="bar"><i style="background:var(--${c})" data-bar="${k}"></i></div>`;
+const grid=(...t)=>`<div class="grid">${t.join('')}</div>`;
+const page=(name,sub,body)=>`<section id="${name}"><h1>${name}</h1><div class="sub">${sub}</div><div class="tag">● <span data-k="tag"></span></div>${body}</section>`;
+const rhr=tile('Recovery','RESTING HR','rhr','bpm','r'), hrv=tile('hrv','HRV','hrv','ms'), steps=tile('steps','STEPS','steps','steps');
+
+document.querySelector('main').innerHTML=
+page('Today',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}),
+ `<div class="card"><div class="top">RECOVERY</div><div class="val" style="font-size:52px;color:var(--g)"><span data-k="rec"></span><small>%</small></div>${bar('Recovery score','rec')}</div><h2>Your metrics</h2>`+
+ grid(tile('Sleep','SLEEP','sleep','hours'),tile('Strain','STRAIN','strain','/ 21','o'),tile('kcal','CALORIES','kcal','kcal','o'),rhr,hrv,steps)+
+ `<h2>Rest &amp; stress</h2>`+grid(tile('rest','REST','rest','hours'),tile('Profile','STRESS','stress','level','o'))+
+ `<h2>Fitness</h2>`+tile('lungs','VO₂ MAX','vo2','ml/kg/min','c'))+
+page('Sleep','Your sleep performance and rest',
+ `<div class="card hero">${icon('Sleep')}${v('sleep','')}<small>HOURS OF SLEEP</small></div><h2>Sleep performance</h2>${bar('Sleep goal','score')}<br>`+
+ grid(tile('steps','SLEEP SCORE','score','%'),tile('rest','REST','rest','hours'))+`<div class="card dim" style="margin-top:10px">Sleep stages are not available from the band yet.</div>`)+
+page('Recovery','Understand how your body is recovering',
+ `<div class="card hero"><small>RECOVERY SCORE</small><div class="val" style="color:var(--g)"><span data-k="rec"></span>%</div>${bar('Recovery','rec')}</div><h2>Body metrics</h2>`+grid(hrv,rhr)+
+ `<h2>Rest</h2>${tile('rest','REST DURATION','rest','hours')}<h2>Stress check-in</h2><div class="card"><div class="row"><span>How stressed do you feel?</span><span style="color:var(--g)"><span id="sv">5</span>/10</span></div><input id="slider" type="range" min="0" max="10" value="5"><div class="row dim"><span>Relaxed</span><span>Very stressed</span></div><button class="go" id="saveStress">Save stress check-in</button></div>`)+
+page('Strain','Your daily activity and energy',
+ `<div class="card hero">${icon('Strain','o')}${v('strain','')}<small>DAILY STRAIN / 21</small>${bar('Daily strain','strain','o')}</div><h2>Energy expenditure</h2>${tile('kcal','CALORIES BURNED','kcal','kcal','o')}<h2>Activity</h2>`+grid(steps,tile('rest','REST','rest','hours')))+
+page('Profile','Your account and app settings',
+ `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>Settings</h2><label class="card" style="display:flex;justify-content:space-between">Notifications<input type="checkbox" checked></label>`);
+
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+let data={tag:'DEMO DATA',rec:78,sleep:7.7,strain:12.4,kcal:2140,rhr:52,hrv:68,steps:8420,rest:8.5,score:87,vo2:'--',stress:load('stress',5)+'/10'};
+let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
+
+function update(){
+ document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;
+  if(k.endsWith('p')){const x=data[k.slice(0,-1)];e.textContent=x==='--'?'--':Math.round(k==='strainp'?x/21*100:x)+'%'}else e.textContent=data[k]});
+ document.querySelectorAll('[data-bar]').forEach(e=>{const k=e.dataset.bar;e.style.width=(+data[k]||0)/(k==='strain'?21:100)*100+'%'});
+}
+function show(name){
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===name));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===name));scrollTo(0,0);
+}
+document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Strain','Profile'].map(n=>`<button data-t="${n}">${icon(n,'none').replace('var(--none)','inherit')}${n}</button>`).join('');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('slider').value=$('sv').textContent=load('stress',5);
+$('slider').oninput=e=>$('sv').textContent=e.target.value;
+$('saveStress').onclick=()=>{save('stress',+$('slider').value);data.stress=$('slider').value+'/10';update();$('saveStress').textContent='Saved'};
+
+function totals(){
+ const day=history.filter(p=>p[0]>=new Date().setHours(0,0,0,0));
+ const load_=day.reduce((s,p)=>s+Math.max(0,Math.min(5,Math.floor(p[1]/19)-4)),0);
+ data.strain=(21*(1-Math.exp(-load_/150))).toFixed(1);
+ if(day.length>=5)data.rhr=Math.round(avg(day.map(p=>p[1]).sort((a,b)=>a-b).slice(0,5)));
+}
+const say=t=>$('status').textContent=t;
+$('connect').onclick=async()=>{
+ if(!navigator.bluetooth)return say('No Bluetooth here. Open this page in Bluefy.');
+ try{
+  device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'WHOOP'}],optionalServices:['heart_rate','battery_service']});
+  device.addEventListener('gattserverdisconnected',()=>{last=null;$('dot').style.color='var(--o)';say('Disconnected. Tap to reconnect.')});
+  say('Connecting');
+  const g=await device.gatt.connect();
+  const c=await (await g.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  c.oncharacteristicvaluechanged=e=>read(e.target.value);
+  await c.startNotifications();
+  for(const k of ['rec','sleep','kcal','steps','rest','score','hrv','rhr'])data[k]='--';
+  data.tag='LIVE DATA';totals();update();
+  $('dot').style.color='var(--g)';navigator.wakeLock?.request('screen').catch(()=>{});
+ }catch(e){say('Could not connect: '+e.message)}
+};
+function read(x){
+ const f=x.getUint8(0), wide=f&1, hr=wide?x.getUint16(1,true):x.getUint8(1), now=Date.now();
+ if(!hr)return;
+ say('Connected, '+hr+' bpm');
+ if(f&16)for(let i=(wide?3:2)+(f&8?2:0);i+1<x.byteLength;i+=2){
+  const rr=x.getUint16(i,true)/1.024;
+  if(rr<300||rr>2000){last=null;continue}
+  if(last&&Math.abs(rr-last)/last<.2)diffs.push((rr-last)**2);
+  last=rr;
+ }
+ diffs=diffs.slice(-300);
+ if(diffs.length>=30)data.hrv=Math.round(Math.sqrt(avg(diffs)));
+ if(!bucket.length)start=now;
+ bucket.push(hr);
+ if(now-start>=60000){
+  history.push([start,Math.round(avg(bucket)),data.hrv==='--'?null:data.hrv]);
+  history=history.filter(p=>p[0]>now-30*864e5);bucket=[];save('history',history);totals();
+ }
+ update();
+}
+update();show('Today');
+</script>
+</body>
+</html>
