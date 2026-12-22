@@ -121,5 +121,64 @@ function read(x){
 }
 update();show('Today');
 </script>
+<script>
+const me=load('me',{age:30,kg:70,sex:'m'});
+$('Profile').insertAdjacentHTML('beforeend',`<h2>About you</h2><div class="card">Age <input id="age" type="number" style="width:60px"> Kg <input id="kg" type="number" style="width:60px"> <select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div>`);
+['age','kg','sex'].forEach(k=>{$(k).value=me[k];$(k).onchange=()=>{me[k]=$(k).value;save('me',me);if(data.tag==='LIVE DATA'){totals();update()}}});
+$('Sleep').insertAdjacentHTML('beforeend',`<button class="go" id="bed"></button><p class="dim" id="bedNote">Keep the app open, screen on and phone charging all night. Sleep, recovery, calories and VO₂ max are rough estimates.</p>`);
+const label=()=>$('bed').textContent=load('bed',0)?"I'm awake":'Going to sleep';
+$('bed').onclick=()=>{
+ const from=load('bed',0);
+ if(!from){
+  if(!device?.gatt.connected)return $('bedNote').textContent='Connect your strap in Profile first.';
+  save('bed',Date.now());
+ }else{
+  save('bed',0);
+  const m=history.filter(p=>p[0]>=from);
+  if(m.length<60)$('bedNote').textContent='Less than an hour was recorded, so there is no sleep result.';
+  else{
+   const low=Math.min(...m.map(p=>p[1])), h=m.filter(p=>p[1]<=low+12).length/60;
+   const r=m.map(p=>p[2]).filter(Boolean), hrv=r.length?avg(r):null;
+   const nights=load('nights',[]), past=nights.map(n=>n.hrv).filter(Boolean).slice(-14);
+   nights.push({t:Date.now(),sleep:h.toFixed(1),score:Math.min(100,Math.round(h/8*100)),rest:(m.length/60).toFixed(1),hrv,rec:hrv&&past.length>=3?Math.max(1,Math.min(99,Math.round(60+(hrv/avg(past)-1)*100))):'--'});
+   save('nights',nights.slice(-30));
+   if(data.tag!=='LIVE DATA'){data.tag='LIVE DATA';data.steps=data.hrv=data.rhr='--'}
+   totals();update();
+  }
+ }
+ label();
+};
+label();
+const baseTotals=totals;
+totals=function(){
+ baseTotals();
+ const day=history.filter(p=>p[0]>=new Date().setHours(0,0,0,0));
+ data.kcal=Math.round(day.reduce((s,[,hr])=>hr<90?s:s+Math.max(0,me.sex==='m'?-55.0969+.6309*hr+.1988*me.kg+.2017*me.age:-20.4022+.4472*hr-.1263*me.kg+.074*me.age)/4.184,0));
+ const n=load('nights',[]).at(-1);
+ for(const k of ['sleep','score','rest','rec'])data[k]=n&&Date.now()-n.t<864e5?n[k]:'--';
+ data.vo2=data.rhr==='--'?'--':Math.round(15.3*(220-me.age)/data.rhr);
+};
+let batt, hooked;
+async function again(){
+ try{
+  const g=await device.gatt.connect();
+  const c=await (await g.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  c.oncharacteristicvaluechanged=e=>read(e.target.value);
+  await c.startNotifications();
+  $('dot').style.color='var(--g)';
+ }catch(e){setTimeout(again,5000)}
+}
+const baseRead=read;
+read=function(x){
+ baseRead(x);
+ if(hooked!==device){
+  hooked=device;
+  device.addEventListener('gattserverdisconnected',again);
+  device.gatt.getPrimaryService('battery_service').then(s=>s.getCharacteristic('battery_level')).then(c=>c.readValue()).then(v=>batt=v.getUint8(0)).catch(()=>{});
+ }
+ if(batt!=null)$('status').textContent+=' · battery '+batt+'%';
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&device)navigator.wakeLock?.request('screen').catch(()=>{})});
+</script>
 </body>
 </html>
