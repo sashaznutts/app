@@ -416,7 +416,7 @@ struct TodayView: View {
             .background(Color.black)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button { Task { await store.reload() } } label: { Image(systemName: "arrow.clockwise") }
                 }
             }
