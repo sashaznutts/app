@@ -109,12 +109,12 @@ async function renderAcademyMembers(staff){
  const rows=(profiles||[]).map(p=>({...p,role:links.find(x=>x.user_id===p.id)?.role||'athlete'}));
  document.getElementById('academyMemberCount').textContent=String(rows.length);
  const draw=()=>{
-  const q=(el('academySearch').value||'').trim().toLowerCase();
+  const q=(document.getElementById('academySearch').value||'').trim().toLowerCase();
   const shown=rows.filter(p=>(p.full_name||'').toLowerCase().includes(q));
   host.innerHTML=shown.length?shown.map(p=>'<button type="button" class="row" data-athlete-id="'+escapeAcademyText(p.id)+'" style="width:100%;text-align:left;align-items:center;border:0;border-top:1px solid #292f2a;padding:14px 0;background:transparent;color:inherit;font:inherit;cursor:pointer"><span><b>'+escapeAcademyText(p.full_name||'Unnamed member')+'</b><br><small>'+escapeAcademyText([p.region,p.country].filter(Boolean).join(', ')||'Location not provided')+'</small></span><span style="color:var(--g)">'+escapeAcademyText(p.role)+'　›</span></button>').join(''):'<p class="dim">No matching members.</p>';
  };
  host.onclick=e=>{const button=e.target.closest('[data-athlete-id]');if(button)renderAcademyAthlete(button.dataset.athleteId,staff)};
- el('academySearch').oninput=draw;draw();
+ document.getElementById('academySearch').oninput=draw;draw();
 }
 async function renderAcademyAthlete(userId,staff){
  const host=document.getElementById('academyMembers');
