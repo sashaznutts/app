@@ -87,7 +87,8 @@ function totals(){
 }
 const say=t=>$('status').textContent=t;
 $('connect').onclick=async()=>{
- if(!navigator.bluetooth)return say('No Bluetooth here. Open this page in Bluefy.');
+ if(window.webkit?.messageHandlers?.whoopBluetooth){say('Starting native Bluetooth scan…');window.webkit.messageHandlers.whoopBluetooth.postMessage({action:'connect'});return;}
+ if(!navigator.bluetooth)return say('Bluetooth unavailable. Open in the iPhone app or Bluefy.');
  try{
   device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'WHOOP'}],optionalServices:['heart_rate','battery_service']});
   device.addEventListener('gattserverdisconnected',()=>{last=null;$('dot').style.color='var(--o)';say('Disconnected. Tap to reconnect.')});
@@ -101,6 +102,15 @@ $('connect').onclick=async()=>{
   $('dot').style.color='var(--g)';navigator.wakeLock?.request('screen').catch(()=>{});
  }catch(e){say('Could not connect: '+e.message)}
 };
+window.addEventListener('whoopNativeHeartRate',event=>{
+ const bpm=Number(event.detail?.bpm);if(!Number.isFinite(bpm)||bpm<=0)return;
+ const bytes=new Uint8Array([0,bpm]);read(new DataView(bytes.buffer));
+});
+window.addEventListener('whoopNativeStatus',event=>{
+ const message=String(event.detail?.message||'');if(message)say(message);
+ if(event.detail?.connected){$('dot').style.color='var(--g)';}
+ else if(event.detail?.connected===false){$('dot').style.color='var(--o)';}
+});
 function read(x){
  const f=x.getUint8(0), wide=f&1, hr=wide?x.getUint16(1,true):x.getUint8(1), now=Date.now();
  if(!hr)return;
