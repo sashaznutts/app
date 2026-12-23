@@ -87,20 +87,56 @@ function totals(){
 }
 const say=t=>$('status').textContent=t;
 $('connect').onclick=async()=>{
- if(window.webkit?.messageHandlers?.whoopBluetooth){say('Starting native Bluetooth scan…');window.webkit.messageHandlers.whoopBluetooth.postMessage({action:'connect'});return;}
- if(!navigator.bluetooth)return say('Bluetooth unavailable. Open in the iPhone app or Bluefy.');
+ if(window.webkit?.messageHandlers?.whoopBluetooth){
+  say('Starting native Bluetooth scan…');
+  window.webkit.messageHandlers.whoopBluetooth.postMessage({action:'connect'});
+  return;
+ }
+ if(!navigator.bluetooth){
+  $('dot').style.color='var(--o)';
+  say('Bluetooth is not available in this browser. On iPhone, use Bluefy for Bluetooth; Safari cannot provide this connection.');
+  return;
+ }
+ if(device?.gatt?.connected){
+  device.gatt.disconnect();
+  $('dot').style.color='var(--o)';
+  $('connect').querySelector('#status')?.replaceChildren(document.createTextNode('Disconnected. Tap to connect again.'));
+  return;
+ }
  try{
-  device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'WHOOP'}],optionalServices:['heart_rate','battery_service']});
-  device.addEventListener('gattserverdisconnected',()=>{last=null;$('dot').style.color='var(--o)';say('Disconnected. Tap to reconnect.')});
-  say('Connecting');
+  say('Choose your WHOOP band in the Bluetooth device list…');
+  // Do not filter by the advertised name: some BLE devices hide or alter it.
+  // The chooser remains user-initiated and only requests the standard Heart Rate service.
+  const selected=await navigator.bluetooth.requestDevice({
+   acceptAllDevices:true,
+   optionalServices:['heart_rate','battery_service']
+  });
+  device=selected;
+  device.addEventListener('gattserverdisconnected',()=>{
+   last=null;
+   $('dot').style.color='var(--o)';
+   say('Disconnected. Tap to reconnect.');
+  },{once:true});
+  say('Connecting to '+(device.name||'selected device')+'…');
   const g=await device.gatt.connect();
-  const c=await (await g.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  const service=await g.getPrimaryService('heart_rate');
+  const c=await service.getCharacteristic('heart_rate_measurement');
   c.oncharacteristicvaluechanged=e=>read(e.target.value);
   await c.startNotifications();
   for(const k of ['rec','sleep','kcal','steps','rest','score','hrv','rhr'])data[k]='--';
-  data.tag='LIVE DATA';totals();update();
-  $('dot').style.color='var(--g)';navigator.wakeLock?.request('screen').catch(()=>{});
- }catch(e){say('Could not connect: '+e.message)}
+  data.tag='LIVE HEART RATE';
+  totals();
+  update();
+  $('dot').style.color='var(--g)';
+  say('Connected. Waiting for live heart-rate samples…');
+  navigator.wakeLock?.request('screen').catch(()=>{});
+ }catch(e){
+  $('dot').style.color='var(--o)';
+  const message=e?.name==='NotFoundError'?'No device selected. Try again.':
+   e?.name==='SecurityError'?'Bluetooth permission was blocked. Open this page in a browser that supports Web Bluetooth.':
+   e?.message||'Unknown Bluetooth error';
+  say('Could not connect: '+message);
+ }
 };
 window.addEventListener('whoopNativeHeartRate',event=>{
  const bpm=Number(event.detail?.bpm);if(!Number.isFinite(bpm)||bpm<=0)return;
