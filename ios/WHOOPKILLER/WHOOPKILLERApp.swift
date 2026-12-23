@@ -177,7 +177,7 @@ final class AppStore: ObservableObject {
     }
 
     private func request<T: Decodable>(_ path: String, method: String = "GET", body: Data? = nil, token: String? = nil, prefer: String? = nil) async throws -> T {
-        var request = URLRequest(url: AppConfig.supabaseURL.appendingPathComponent(path))
+        var request = URLRequest(url: URL(string: path, relativeTo: AppConfig.supabaseURL)!.absoluteURL)
         request.httpMethod = method
         request.httpBody = body
         request.setValue(AppConfig.publishableKey, forHTTPHeaderField: "apikey")
