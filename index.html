@@ -499,7 +499,7 @@ async function loadCloudData(userId){
   profile=created;
  }
  account={name:profile.full_name||'',email:user?.email||''};
- await loadAcademyAdmin();
+ // Sign-in and profile loading are independent from optional Academy features.
  el('accountName').textContent=account.name||'Account connected';
  el('accountEmail').textContent=account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
