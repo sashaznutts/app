@@ -29,8 +29,8 @@ button{font:inherit;color:inherit;border:0;background:none}
 input[type=range]{width:100%;accent-color:var(--g)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d0f0d;border-top:1px solid #222;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:10px 0;font-size:10px;font-weight:700;color:#777}nav button svg{display:block;margin:0 auto 3px}nav button.on{color:var(--g)}
-#onboarding{position:fixed;inset:0;z-index:9999;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 30px;display:block}#onboarding.on{display:block}#onboarding .wrap{max-width:430px;margin:auto}#onboarding input{box-sizing:border-box;width:100%;background:#161a17;border:1px solid #303832;border-radius:11px;padding:13px;color:#fff;font:inherit;margin:5px 0 13px}#onboarding label{display:block;color:#a0a5a1;font-size:13px;font-weight:650}#onboarding h1{margin:12px 0 8px}#onboarding .step{display:none}#onboarding .step.on{display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.academy-chart{width:100%;height:auto;display:block;margin:10px 0 2px}.metric-good{color:var(--g)!important}.metric-bad{color:var(--r)!important}.metric-mid{color:var(--o)!important}.leader-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #292f2a}.leader-rank{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#252b26;font-weight:800}.leader-row:first-child .leader-rank{background:var(--g);color:#000}.leader-main{flex:1;min-width:0}.leader-score{font-size:20px;font-weight:850;color:var(--g)}</style>
-<body><div id="onboarding" style="display:block;position:fixed;inset:0;z-index:2147483647;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 30px"><div class="wrap"><div style="color:var(--g);font-weight:850;letter-spacing:1px">WHOOP-KILLER</div><div class="step on" id="profileStep"><h1>Create your profile</h1><p class="sub">Set up your personal performance dashboard.</p><form id="createProfile"><label>Full name<input name="name" autocomplete="name" required placeholder="Your name"></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required placeholder="Age"></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required placeholder="Weight"></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required placeholder="Height"></label><label>Country<input name="country" autocomplete="country-name" required placeholder="Country"></label><label>City / region<input name="location" autocomplete="address-level2" required placeholder="Where you are from"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" style="flex:1;min-width:0"><button type="button" class="go" id="toggleSignupPassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Create account</button><button type="button" class="go" id="showSignin" style="background:#252b26;color:#fff">I already have an account · Sign in</button></form></div><div class="step" id="signinStep"><h1>Welcome back</h1><p class="sub">Sign in to your WHOOP-KILLER account.</p><form id="signinForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="signinPassword" name="password" type="password" autocomplete="current-password" required style="flex:1;min-width:0"><button type="button" class="go" id="toggleSigninPassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Sign in</button><button type="button" class="go" id="forgotPassword" style="background:#252b26;color:#fff">Forgot password?</button><button type="button" class="go" id="backSignup" style="background:#252b26;color:#fff">Create a new account</button><p class="dim" id="signinError"></p></form></div><div class="step" id="passwordRecoveryStep"><h1 id="recoveryTitle">Reset your password</h1><p class="sub" id="recoveryDescription">Enter your account email and we will send you a secure password-reset link.</p><form id="requestPasswordReset"><label>Email<input name="email" type="email" autocomplete="email" required></label><button class="go" type="submit">Send reset link</button><button type="button" class="go" id="backToSignin" style="background:#252b26;color:#fff">Back to sign in</button><p class="dim" id="recoveryRequestStatus" role="status"></p></form><form id="saveNewPassword" style="display:none"><label>New password<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><label>Confirm new password<input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label><button class="go" type="submit">Save new password</button><p class="dim" id="recoverySaveStatus" role="status"></p></form></div><div class="step" id="deleteStep"><h1>Delete your account permanently</h1><p class="sub">Enter the email and password for the account you want to delete.</p><form id="deleteForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="deletePassword" name="password" type="password" autocomplete="current-password" required style="flex:1;min-width:0"><button type="button" class="go" id="toggleDeletePassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Continue</button><button type="button" class="go" id="cancelDelete" style="background:#252b26;color:#fff">Cancel</button><p class="dim" id="deleteError"></p></form></div><div class="step" id="confirmDeleteStep"><h1>Are you sure?</h1><p class="sub">This permanently deletes this account and its WHOOP-KILLER data stored in this browser. This cannot be undone.</p><button class="go" id="confirmDelete" style="background:#7a252b">Delete account permanently</button><button class="go" id="cancelConfirmDelete" style="background:#252b26;color:#fff">Cancel</button></div><div class="step" id="connectStep"><h1>Connect your WHOOP</h1><p class="sub">Your profile is ready. Now connect your band to start receiving live heart-rate data.</p><button class="go" id="startConnect">Connect WHOOP by Bluetooth</button><button class="go" id="skipConnect" style="background:#252b26;color:#fff">Do this later</button><p class="dim" id="setupStatus"></p></div><div class="step" id="accountEditStep"><h1>Edit account details</h1><p class="sub">Update your saved profile information.</p><form id="accountEditForm"><label>Full name<input name="name" required></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required></label><label>Country<input name="country" required></label><label>City / region<input name="location" required></label><label>Email<input name="email" type="email" readonly></label><button class="go" type="submit">Save changes</button><button class="go" type="button" id="cancelAccountEdit" style="background:#252b26;color:#fff">Cancel</button><p class="dim" id="accountEditError" role="status"></p></form></div></div></div><main style="display:none"></main><nav style="display:none"></nav>
+#onboarding{position:fixed;inset:0;z-index:9999;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 30px;display:block}#onboarding.on{display:block}#onboarding .wrap{max-width:430px;margin:auto}#onboarding input{box-sizing:border-box;width:100%;background:#161a17;border:1px solid #303832;border-radius:11px;padding:13px;color:#fff;font:inherit;margin:5px 0 13px}#onboarding label{display:block;color:#a0a5a1;font-size:13px;font-weight:650}#onboarding h1{margin:12px 0 8px}#onboarding .step{display:none}#onboarding .step.on{display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
+<body><div id="onboarding" style="display:block!important;position:fixed;inset:0;z-index:2147483647;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 30px"><div class="wrap"><div style="color:var(--g);font-weight:850;letter-spacing:1px">WHOOP-KILLER</div><div class="step on" id="profileStep"><h1>Create your profile</h1><p class="sub">Set up your personal performance dashboard.</p><form id="createProfile"><label>Full name<input name="name" autocomplete="name" required placeholder="Your name"></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required placeholder="Age"></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required placeholder="Weight"></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required placeholder="Height"></label><label>Country<input name="country" autocomplete="country-name" required placeholder="Country"></label><label>City / region<input name="location" autocomplete="address-level2" required placeholder="Where you are from"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" style="flex:1;min-width:0"><button type="button" class="go" id="toggleSignupPassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Create account</button><button type="button" class="go" id="showSignin" style="background:#252b26;color:#fff">I already have an account · Sign in</button></form></div><div class="step" id="signinStep"><h1>Welcome back</h1><p class="sub">Sign in to your WHOOP-KILLER account.</p><form id="signinForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="signinPassword" name="password" type="password" autocomplete="current-password" required style="flex:1;min-width:0"><button type="button" class="go" id="toggleSigninPassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Sign in</button><button type="button" class="go" id="backSignup" style="background:#252b26;color:#fff">Create a new account</button><p class="dim" id="signinError"></p></form></div><div class="step" id="deleteStep"><h1>Delete your account permanently</h1><p class="sub">Enter the email and password for the account you want to delete.</p><form id="deleteForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="deletePassword" name="password" type="password" autocomplete="current-password" required style="flex:1;min-width:0"><button type="button" class="go" id="toggleDeletePassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Continue</button><button type="button" class="go" id="cancelDelete" style="background:#252b26;color:#fff">Cancel</button><p class="dim" id="deleteError"></p></form></div><div class="step" id="confirmDeleteStep"><h1>Are you sure?</h1><p class="sub">This permanently deletes this account and its WHOOP-KILLER data stored in this browser. This cannot be undone.</p><button class="go" id="confirmDelete" style="background:#7a252b">Delete account permanently</button><button class="go" id="cancelConfirmDelete" style="background:#252b26;color:#fff">Cancel</button></div><div class="step" id="connectStep"><h1>Connect your WHOOP</h1><p class="sub">Your profile is ready. Now connect your band to start receiving live heart-rate data.</p><button class="go" id="startConnect">Connect WHOOP by Bluetooth</button><button class="go" id="skipConnect" style="background:#252b26;color:#fff">Do this later</button><p class="dim" id="setupStatus"></p></div><div class="step" id="accountEditStep"><h1>Edit account details</h1><p class="sub">Update your saved profile information.</p><form id="accountEditForm"><label>Full name<input name="name" required></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required></label><label>Country<input name="country" required></label><label>City / region<input name="location" required></label><label>Email<input name="email" type="email" readonly></label><button class="go" type="submit">Save changes</button><button class="go" type="button" id="cancelAccountEdit" style="background:#252b26;color:#fff">Cancel</button><p class="dim" id="accountEditError" role="status"></p></form></div></div></div><main style="display:none!important"></main><nav style="display:none!important"></nav>
 <script>
 const I={Stress:'M3 12h4l3-8 4 16 3-8h4',Today:'M3 11 12 3l9 8M5 10v10h14V10',Sleep:'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10',Recovery:'M12 20S3 14 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 14 12 20 12 20',Strain:'M12 3c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 2 2s2-3 1-8',Profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0',kcal:'M13 2 5 14h6l-1 8 9-13h-6z',hrv:'M2 12h4l3-8 5 16 3-8h5',steps:'M13 4h.1M9 21l3-6-2-3 1-5 3 4h3M11 7l-4 3M13 14l2 7',rest:'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6',lungs:'M12 3v9M9 8c-4 1-6 8-5 12 3 1 6-1 6-4zM15 8c4 1 6 8 5 12-3 1-6-1-6-4z',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z'};
 const icon=(n,c='g')=>`<svg style="color:var(--${c})" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
@@ -63,13 +63,13 @@ page('Profile','Your account and app settings',
 
 
 document.querySelector('main').insertAdjacentHTML('beforeend',page('Academy','Academy management · members and performance',
- `<div class="card hero"><small>ACADEMY OVERVIEW</small><div class="val" id="academyMemberCount">--</div><small>MEMBERS</small><p class="dim" id="academyName">Loading academy…</p></div><div class="card" id="academyLeaderboardCard"><div class="top">WEEKLY SLEEP LEADERBOARD</div><h2 style="margin-top:8px">Top sleepers</h2><p class="dim" id="academyLeaderboardCaption">Published every Friday at 18:00 · Europe/Paris</p><div id="academyLeaderboard"><p class="dim">Loading weekly sleep results…</p></div></div><div class="card"><div class="top">INVITE ATHLETES</div><p class="dim">Create a private invitation link and send it to your academy members.</p><button class="go" id="createAcademyInvite" type="button">Create invitation link</button><div id="academyInviteResult" class="dim" style="margin-top:12px;overflow-wrap:anywhere" aria-live="polite"></div><button class="go" id="copyAcademyInvite" type="button" style="display:none;background:#252b26;color:#fff">Copy invitation link</button></div><div class="card"><div class="top">MEMBER DIRECTORY</div><input id="academySearch" type="search" placeholder="Search athletes…" style="box-sizing:border-box;width:100%;margin:12px 0;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><div id="academyMembers"><p class="dim">Only accounts in your academy will appear here.</p></div></div><p class="dim" style="font-size:12px">Member health information is visible only to authorised academy staff. This page does not grant access to accounts outside your academy.</p>`));
+ `<div class="card hero"><small>ACADEMY OVERVIEW</small><div class="val" id="academyMemberCount">--</div><small>MEMBERS</small><p class="dim" id="academyName">Loading academy…</p></div><div class="card"><div class="top">MEMBER DIRECTORY</div><input id="academySearch" type="search" placeholder="Search athletes…" style="box-sizing:border-box;width:100%;margin:12px 0;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><div id="academyMembers"><p class="dim">Only accounts in your academy will appear here.</p></div></div><p class="dim" style="font-size:12px">Member health information is visible only to authorised academy staff. This page does not grant access to accounts outside your academy.</p>`));
 const $=id=>document.getElementById(id);
-window.activeUserId=null;const scopedKey=k=>window.activeUserId?'wk_user_'+window.activeUserId+'_'+k:k;
+let activeUserId=null;const scopedKey=k=>activeUserId?'wk_user_'+activeUserId+'_'+k:k;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(scopedKey(k)))??d}catch(e){return d}};
 const save=(k,x)=>{try{localStorage.setItem(scopedKey(k),JSON.stringify(x))}catch(e){}};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-var data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
+let data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
 let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
 
 function update(){
@@ -77,152 +77,43 @@ function update(){
   if(!(k in data)){const x=data[k.slice(0,-1)];e.textContent=x==='--'?'--':Math.round(k==='strainp'?x/21*100:x)+'%'}else e.textContent=data[k]});
  document.querySelectorAll('[data-bar]').forEach(e=>{const k=e.dataset.bar;e.style.width=(+data[k]||0)/(k==='strain'?21:100)*100+'%'});
 }
-window.data=data;
-window.update=update;
 function show(name){
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===name));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===name));scrollTo(0,0);
 }
 document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Stress','Strain','Profile'].map(n=>`<button data-t="${n}">${icon(n,'none').replace('var(--none)','inherit')}${n}</button>`).join('');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
-window.academyStaff=[];
-let currentAcademyInviteUrl='';
-async function loadAcademyAdmin(userId){
+async function loadAcademyAdmin(){
  const nav=document.querySelector('nav');
  const old=nav.querySelector('[data-t="Academy"]');if(old)old.remove();
- const {data:memberships,error}=await window.supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',userId);
+ const {data:memberships,error}=await supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',activeUserId);
  if(error){console.error('Academy membership lookup:',error);return}
  const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
  if(!staff.length)return;
- window.academyStaff=staff;
  const m=staff[0];
  const b=document.createElement('button');b.dataset.t='Academy';b.textContent='Academy';nav.appendChild(b);b.onclick=()=>{show('Academy');renderAcademyMembers(staff)};
- document.getElementById('academyName').textContent=m.academies?.name||'Your academy';
+ el('academyName').textContent=m.academies?.name||'Your academy';
 }
-window.loadAcademyAdmin = loadAcademyAdmin;
 async function renderAcademyMembers(staff){
- const host=document.getElementById('academyMembers');
- host.innerHTML='<p class="dim">Loading members…</p>';
- try{
-  const ids=[...new Set(staff.map(x=>x.academy_id))];
-  const results=await Promise.all(ids.map(async academyId=>{
-   const {data,error}=await window.supabase.rpc('get_academy_directory',{p_academy_id:academyId});
-   if(error)throw error;
-   return data||[];
-  }));
-  const rows=results.flat().map(p=>({...p,id:p.user_id}));
-  await renderAcademyLeaderboard(rows,staff);
-  document.getElementById('academyMemberCount').textContent=String(rows.length);
-  if(!rows.length){host.innerHTML='<p class="dim">No members found. Check that the signed-in account has academy admin access.</p>';return}
-  const draw=()=>{
-   const q=(document.getElementById('academySearch').value||'').trim().toLowerCase();
-   const shown=rows.filter(p=>(p.full_name||'').toLowerCase().includes(q));
-   host.innerHTML=shown.length?shown.map(p=>'<button type="button" class="row" data-athlete-id="'+escapeAcademyText(p.user_id)+'" style="width:100%;text-align:left;align-items:center;border:0;border-top:1px solid #292f2a;padding:14px 0;background:transparent;color:inherit;font:inherit;cursor:pointer"><span><b>'+escapeAcademyText(p.full_name||'Unnamed member')+'</b><br><small>'+escapeAcademyText([p.region,p.country].filter(Boolean).join(', ')||'Location not provided')+'</small></span><span style="color:var(--g)">'+escapeAcademyText(p.role)+'　›</span></button>').join(''):'<p class="dim">No matching members.</p>';
-  };
-  host.onclick=e=>{const button=e.target.closest('[data-athlete-id]');if(button)renderAcademyAthlete(button.dataset.athleteId,staff)};
-  document.getElementById('academySearch').oninput=draw;
-  draw();
- }catch(error){
-  console.error('Academy directory failed:',error);
-  host.innerHTML='<p class="dim">Could not load members: '+escapeAcademyText(error.message||String(error))+'</p>';
- }
-}
-async function renderAcademyLeaderboard(members,staff){
- const host=document.getElementById('academyLeaderboard'),caption=document.getElementById('academyLeaderboardCaption');if(!host)return;
- try{
-  if(!members.length){host.innerHTML='<p class="dim">No academy members yet.</p>';return}
-  const academyId=staff?.[0]?.academy_id,ids=[...new Set(members.map(m=>m.user_id))],since=new Date(Date.now()-7*86400000).toISOString();
-  const {data:records,error}=await window.supabase.from('health_records').select('user_id,recorded_at,payload').in('user_id',ids).gte('recorded_at',since).order('recorded_at',{ascending:false}).limit(10000);if(error)throw error;
-  const byUser=new Map();
-  for(const r of records||[]){const p=r.payload||{};if(typeof p.sleepScore!=='number'||!Number.isFinite(p.sleepScore))continue;const day=String(r.recorded_at||'').slice(0,10);if(!day)continue;if(!byUser.has(r.user_id))byUser.set(r.user_id,new Map());if(!byUser.get(r.user_id).has(day))byUser.get(r.user_id).set(day,{score:p.sleepScore,hours:typeof p.sleepHours==='number'?p.sleepHours:null})}
-  let weekly=members.map((m,i)=>{const days=[...(byUser.get(m.user_id)?.values()||[])],score=days.length?days.reduce((s,x)=>s+x.score,0)/days.length:null,h=days.filter(x=>x.hours!==null),hours=h.length?h.reduce((s,x)=>s+x.hours,0)/h.length:null;return{user_id:m.user_id,name:m.full_name||'Athlete '+(i+1),score,hours,n:days.length,demo:false}});
-  const isDemo=weekly.some(x=>x.score===null);
-  if(isDemo){const samples=[94,89,85,82,79];weekly=weekly.map((x,i)=>x.score===null?{...x,score:samples[i%samples.length],hours:[8.2,7.9,7.6,7.4,7.1][i%5],n:7,demo:true}:x)}
-  weekly.sort((a,b)=>b.score-a.score);const awards=[10,7,5,3,1];weekly=weekly.map((x,i)=>({...x,rank:i+1,points:awards[i]||0}));
-  const now=new Date(),day=(now.getUTCDay()+6)%7,weekStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-day)).toISOString().slice(0,10);
-  if(academyId){const payload=weekly.map(x=>({user_id:x.user_id,score:x.score,hours:x.hours,points:x.points}));const {error:e}=await window.supabase.rpc('publish_academy_sleep_week',{p_academy_id:academyId,p_week_start:weekStart,p_results:payload});if(e)console.warn('Weekly result not published:',e.message)}
-  let season=weekly.map(x=>({user_id:x.user_id,name:x.name,points:x.points,weeks:1}));
-  if(academyId){const {data:history,error:e}=await window.supabase.from('academy_sleep_weekly_results').select('user_id,points').eq('academy_id',academyId);if(!e&&history){const totals=new Map();history.forEach(r=>{const v=totals.get(r.user_id)||{points:0,weeks:0};v.points+=Number(r.points)||0;v.weeks++;totals.set(r.user_id,v)});season=members.map(m=>{const v=totals.get(m.user_id)||{points:0,weeks:0};return{user_id:m.user_id,name:m.full_name||'Athlete',points:v.points,weeks:v.weeks}}).sort((a,b)=>b.points-a.points)}}
-  const medal=[{bg:'#D9A441',fg:'#241700,label:'1ST'},{bg:'#AEB7C2',fg:'#18202a',label:'2ND'},{bg:'#B8794A',fg:'#281307',label:'3RD'}];
-  const podium=season.slice(0,3).map((x,i)=>'<div style="flex:1;min-width:0;text-align:center;align-self:end"><div style="font-size:25px;margin-bottom:5px">'+(i===0?'🏆':i===1?'🥈':'🥉')+'</div><div style="font-size:12px;font-weight:800;overflow-wrap:anywhere">'+escapeAcademyText(x.name)+'</div><div style="font-size:11px;color:'+medal[i].bg+';font-weight:800">'+medal[i].label+'</div><div style="height:'+(i===0?94:i===1?70:52)+'px;background:'+medal[i].bg+';color:'+medal[i].fg+';border-radius:9px 9px 0 0;margin-top:8px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900">'+x.points+'</div></div>').join('');
-  caption.textContent=(isDemo?'DEMO PREVIEW · sample scores are illustrative · ':'')+'Weekly sleep contest · Friday 18:00 · Europe/Paris';
-  const weeklyPodium=weekly.slice(0,3).map((x,i)=>'<div style="flex:1;min-width:0;text-align:center;align-self:end"><div style="font-size:23px;margin-bottom:5px">'+(i===0?'🥇':i===1?'🥈':'🥉')+'</div><div style="font-size:12px;font-weight:800;overflow-wrap:anywhere">'+escapeAcademyText(x.name)+'</div><div style="font-size:11px;color:'+medal[i].bg+';font-weight:800">'+medal[i].label+'</div><div style="height:'+(i===0?82:i===1?64:48)+'px;background:'+medal[i].bg+';color:'+medal[i].fg+';border-radius:8px 8px 0 0;margin-top:7px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900">'+x.score.toFixed(0)+'%</div></div>').join('');
-  const weeklyRows=weekly.map((x,i)=>{const m=medal[i];return '<div class="leader-row" style="border:1px solid '+(m?m.bg:'#303630')+';border-left:4px solid '+(m?m.bg:'#555d56')+';border-radius:10px;padding:12px;margin:7px 0;background:'+(m?m.bg+'18':'#ffffff06')+'"><div class="leader-rank" style="background:'+(m?m.bg:'#252b26')+';color:'+(m?m.fg:'#fff')+'">'+(i+1)+'</div><div class="leader-main"><b>'+escapeAcademyText(x.name)+'</b><div style="font-size:11px;color:#929892">'+x.n+' nights · '+(x.hours===null?'—':x.hours.toFixed(1)+' h avg')+(x.demo?' · DEMO':'')+'</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:900;color:'+(m?m.bg:'var(--g)')+'">'+x.score.toFixed(0)+'%</div><small style="color:#929892">'+x.points+' pts</small></div></div>'}).join('');
-  host.innerHTML='<div style="display:flex;align-items:end;gap:8px;margin:14px 0 18px">'+weeklyPodium+'</div><div class="row"><b>THIS WEEK · SLEEP PERFORMANCE</b><small class="dim">Points</small></div>'+weeklyRows+'<div class="row" style="margin-top:20px"><b>SEASON STANDINGS</b><small class="dim">Total points</small></div>'+season.map((x,i)=>'<div class="leader-row" style="border-left:4px solid '+(medal[i]?.bg||'#555d56')+';padding-left:12px"><div class="leader-rank" style="background:'+(medal[i]?.bg||'#252b26')+';color:'+(medal[i]?.fg||'#fff')+'">'+(i+1)+'</div><div class="leader-main"><b>'+escapeAcademyText(x.name)+'</b><div style="font-size:11px;color:#929892">'+x.weeks+' weekly '+(x.weeks===1?'result':'results')+'</div></div><div class="leader-score">'+x.points+'<small style="font-size:11px"> pts</small></div></div>').join('')+'<div class="card" style="margin-top:12px"><b>WEEKLY POINTS</b><p class="dim" style="margin:8px 0 0">1st: 10 pts · 2nd: 7 pts · 3rd: 5 pts · 4th: 3 pts · 5th: 1 pt · others: 0 pts. The athlete with the most season points wins.</p></div>'+(isDemo?'<p style="font-size:11px;color:#f0a04a">DEMO DATA — sample sleep scores are illustrative, not real measurements.</p>':'');
- }catch(error){console.error('Academy leaderboard failed:',error);host.innerHTML='<p class="dim">Could not load leaderboard: '+escapeAcademyText(error.message||String(error))+'</p>'}
-}
-async function renderAcademyAthlete(userId,staff){
- const host=document.getElementById('academyMembers');
- host.innerHTML='<p class="dim">Loading complete athlete dashboard…</p>';
- try{
-  const [{data:profile,error:profileError},{data:records,error:recordsError}]=await Promise.all([
-   window.supabase.from('profiles').select('full_name,age,weight_kg,height_cm,country,region,created_at').eq('id',userId).maybeSingle(),
-   window.supabase.from('health_records').select('recorded_at,source,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:false}).limit(10000)
-  ]);
-  if(profileError)throw profileError;
-  if(recordsError)throw recordsError;
-  if(!profile){host.innerHTML='<button class="go" id="academyBack" type="button">← Back to members</button><p class="dim">Athlete profile not found.</p>';document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);return}
-  const safe=escapeAcademyText;
-  const field=(label,value)=>'<div style="padding:9px 0;border-bottom:1px solid #292f2a"><small class="dim">'+label+'</small><div>'+safe(value??'Not provided')+'</div></div>';
-  const all=(records||[]).map(r=>({recorded_at:r.recorded_at,source:r.source||'Unknown source',record_type:r.record_type||'Record',...(r.payload&&typeof r.payload==='object'?r.payload:{})}));
-  const latest=all[0]||{};
-  const metrics=[
-   ['Recovery','recovery','%'],['Sleep duration','sleepHours','hours'],['Sleep performance','sleepScore','%'],['Strain','strain','/ 21'],
-   ['HRV','hrv','ms'],['Resting heart rate','rhr','bpm'],['Physiological stress','stressScore',''],['Calories','calories','kcal'],
-   ['Steps','steps',''],['SpO₂','spo2','%'],['Respiratory rate','respiratoryRate','rpm'],['Skin temperature deviation','skinTempDeviation','°C'],
-   ['Awake sleep','awakeMinutes','min'],['Light sleep','lightMinutes','min'],['Deep sleep','deepMinutes','min'],['REM sleep','remMinutes','min'],
-   ['Sleep start','sleepStart',''],['Wake time','wakeTime',''],['VO₂ max','vo2Max','ml/kg/min']
-  ];
-  const metricValue=(key)=>{
-   const value=latest[key];
-   return value===null||value===undefined||value===''?'—':(typeof value==='number'?String(Math.round(value*10)/10):String(value));
-  };
-  const metricStatus=(key,value)=>{if(typeof value!=='number'||!Number.isFinite(value))return '';if(key==='sleepScore')return value>=85?'metric-good':value<70?'metric-bad':'metric-mid';if(key==='recovery')return value>=67?'metric-good':value<34?'metric-bad':'metric-mid';if(key==='sleepHours')return value>=8?'metric-good':value<7?'metric-bad':'metric-mid';return ''};
-  const metricCards=metrics.map(([label,key,unit])=>'<div class="card" style="margin:0"><small class="dim">'+label.toUpperCase()+'</small><div class="val '+metricStatus(key,latest[key])+'" style="font-size:23px">'+safe(metricValue(key))+'<small>'+safe(unit)+'</small></div></div>').join('');
-  const chartSpecs=[['Sleep performance','sleepScore','%',100],['Sleep duration','sleepHours','h',12],['Recovery','recovery','%',100],['Strain','strain','',21],['HRV','hrv',' ms',200],['Resting heart rate','rhr',' bpm',120]];
-  const charts=chartSpecs.map(([label,key,unit])=>{const points=all.filter(r=>typeof r[key]==='number'&&Number.isFinite(r[key])).slice().sort((a,b)=>String(a.recorded_at).localeCompare(String(b.recorded_at))).slice(-14);if(!points.length)return '<div class="card"><b>'+label+'</b><p class="dim">Not enough synced data to chart this metric.</p></div>';const vals=points.map(p=>p[key]),lo=Math.min(...vals),hi=Math.max(...vals),range=Math.max(1,hi-lo),coords=vals.map((v,i)=>({x:8+i*84/Math.max(1,vals.length-1),y:46-((v-lo)/range)*34})),line=coords.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '),last=vals[vals.length-1],color=key==='sleepScore'?(last>=85?'#34e055':last<70?'#ee2c4a':'#f08632'):key==='recovery'?(last>=67?'#34e055':last<34?'#ee2c4a':'#f08632'):key==='sleepHours'?(last>=8?'#34e055':last<7?'#ee2c4a':'#f08632'):'#34e055',dots=coords.map((p,i)=>'<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="1.8" fill="'+color+'"><title>'+safe(String(points[i].recorded_at).slice(0,10)+': '+vals[i]+unit)+'</title></circle>').join('');return '<div class="card"><div class="row"><b>'+label+'</b><b style="color:'+color+'">'+last+unit+'</b></div><svg class="academy-chart" viewBox="0 0 100 56" role="img" aria-label="'+label+' trend"><path d="M8 46H92" stroke="#39413b" stroke-width=".6"/><polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg><div class="row dim"><small>'+String(points[0].recorded_at).slice(0,10)+'</small><small>'+String(points[points.length-1].recorded_at).slice(0,10)+'</small></div></div>'}).join('');
-  const historyHtml=all.map((r,index)=>{
-   const details=Object.entries(r).filter(([k])=>!['recorded_at','source','record_type'].includes(k));
-   const rows=details.length?details.map(([k,v])=>field(k.replace(/([A-Z])/g,' $1').replace(/_/g,' ').toUpperCase(),typeof v==='object'?JSON.stringify(v):v)).join(''):'<p class="dim">No metric values in this record.</p>';
-   return '<details class="card" '+(index===0?'open':'')+'><summary style="cursor:pointer"><b>'+safe(new Date(r.recorded_at).toLocaleString())+'</b><br><small>'+safe(r.source)+' · '+safe(r.record_type)+'</small></summary>'+rows+'</details>';
-  }).join('');
-  host.innerHTML='<button class="go" id="academyBack" type="button" style="background:#252b26;color:#fff">← Back to members</button>'+
-   '<div class="card"><h2 style="margin-top:0">'+safe(profile.full_name||'Athlete')+'</h2>'+
-   field('EMAIL','Private account identity')+field('AGE',profile.age??'Not provided')+field('WEIGHT',profile.weight_kg==null?'Not provided':profile.weight_kg+' kg')+
-   field('HEIGHT',profile.height_cm==null?'Not provided':profile.height_cm+' cm')+field('LOCATION',[profile.region,profile.country].filter(Boolean).join(', ')||'Not provided')+
-   field('ACCOUNT CREATED',profile.created_at?new Date(profile.created_at).toLocaleDateString():'Not available')+'</div>'+
-   '<h2>COMPLETE PERFORMANCE DASHBOARD</h2><p class="dim">Latest values from the athlete\'s cloud-synced WHOOP / NOOP records.</p>'+
-   '<div class="grid">'+metricCards+'</div>'+
-   '<h2>PERFORMANCE TRENDS</h2><p class="dim">Green = positive range. Red = below target. Amber = intermediate. HRV and resting heart rate are not labelled universally good or bad because personal baselines matter.</p>'+charts+
-   '<h2>ALL HEALTH & PERFORMANCE HISTORY</h2><p class="dim">'+all.length+' stored records · newest first. Expand a record to see every field received.</p>'+
-   (historyHtml||'<div class="card"><p class="dim">No health records have been synced to the cloud for this athlete yet. Local-only Bluetooth readings and files are not visible to academy staff until synced.</p></div>');
-  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);
- }catch(error){
-  console.error('Academy athlete dashboard failed:',error);
-  host.innerHTML='<button class="go" id="academyBack" type="button" style="background:#252b26;color:#fff">← Back to members</button><p class="dim">Could not load athlete data: '+escapeAcademyText(error.message||String(error))+'</p>';
-  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);
- }
+ const host=el('academyMembers');host.innerHTML='<p class="dim">Loading members…</p>';
+ const ids=[...new Set(staff.map(x=>x.academy_id))];
+ const {data:links,error:linkError}=await supabase.from('academy_memberships').select('academy_id,user_id,role').in('academy_id',ids);
+ if(linkError){host.textContent='Could not load academy memberships: '+linkError.message;return}
+ const userIds=[...new Set((links||[]).map(x=>x.user_id))];
+ if(!userIds.length){host.textContent='No members have joined this academy yet.';el('academyMemberCount').textContent='0';return}
+ const {data:profiles,error}=await supabase.from('profiles').select('id,full_name,country,region').in('id',userIds);
+ if(error){host.textContent='Could not load member profiles: '+error.message;return}
+ const rows=(profiles||[]).map(p=>({...p,role:links.find(x=>x.user_id===p.id)?.role||'athlete'}));
+ el('academyMemberCount').textContent=String(rows.length);
+ const draw=()=>{
+  const q=(el('academySearch').value||'').trim().toLowerCase();
+  const shown=rows.filter(p=>(p.full_name||'').toLowerCase().includes(q));
+  host.innerHTML=shown.length?shown.map(p=>'<div class="row" style="align-items:center;border-top:1px solid #292f2a;padding:12px 0"><span><b>'+escapeAcademyText(p.full_name||'Unnamed member')+'</b><br><small>'+escapeAcademyText([p.region,p.country].filter(Boolean).join(', ')||'Location not provided')+'</small></span><span style="color:var(--g)">'+escapeAcademyText(p.role)+'</span></div>').join(''):'<p class="dim">No matching members.</p>';
+ };
+ el('academySearch').oninput=draw;draw();
 }
 function escapeAcademyText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-document.getElementById('createAcademyInvite').onclick=async()=>{
- const button=document.getElementById('createAcademyInvite');
- const result=document.getElementById('academyInviteResult');
- const copy=document.getElementById('copyAcademyInvite');
- if(!window.academyStaff?.length){result.textContent='Your admin access has not loaded. Refresh the app and try again.';return}
- button.disabled=true;button.textContent='Creating link…';copy.style.display='none';
- try{
-  const {data,error}=await window.supabase.rpc('create_academy_invite',{p_academy_id:window.academyStaff[0].academy_id,p_expires_days:14});
-  if(error)throw error;
-  currentAcademyInviteUrl=location.origin+location.pathname+'?academy_invite='+encodeURIComponent(data);
-  result.textContent='Link ready. It expires in 14 days and can be used by up to 100 people.';
-  copy.style.display='block';
- }catch(e){result.textContent='Could not create link: '+(e.message||String(e))}
- finally{button.disabled=false;button.textContent='Create invitation link'}
-};
-document.getElementById('copyAcademyInvite').onclick=async()=>{
- try{await navigator.clipboard.writeText(currentAcademyInviteUrl);document.getElementById('academyInviteResult').textContent='Invitation link copied. Send it to your academy members.'}
- catch(e){document.getElementById('academyInviteResult').textContent=currentAcademyInviteUrl}
-};
+
 
 function totals(){
  // Heart-rate samples alone are not sufficient to calculate WHOOP strain or resting HR.
@@ -313,8 +204,6 @@ function read(x){
 update();show('Today');
 </script>
 <script>
-// Shared DOM helper for the following classic script (the first script has its own scope).
-window.$=id=>document.getElementById(id);
 let me=load('me',{age:30,kg:70,sex:'m'});
 // Sleep is passive: no manual bedtime button. Sleep-stage and recovery values
 // are shown only when supported source data is available; heart rate alone
@@ -329,7 +218,7 @@ async function again(){
   const c=await (await g.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
   c.oncharacteristicvaluechanged=e=>read(e.target.value);
   await c.startNotifications();
-  document.getElementById('dot').style.color='var(--g)';
+  $('dot').style.color='var(--g)';
  }catch(e){setTimeout(again,5000)}
 }
 const baseRead=read;
@@ -340,7 +229,7 @@ read=function(x){
   device.addEventListener('gattserverdisconnected',again);
   device.gatt.getPrimaryService('battery_service').then(s=>s.getCharacteristic('battery_level')).then(c=>c.readValue()).then(v=>batt=v.getUint8(0)).catch(()=>{});
  }
- if(batt!=null)document.getElementById('status').textContent+=' · battery '+batt+'%';
+ if(batt!=null)$('status').textContent+=' · battery '+batt+'%';
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&device)navigator.wakeLock?.request('screen').catch(()=>{})});
 
@@ -431,7 +320,7 @@ function applyImportedHistory(){
 function renderTrendCharts(rows){
  const specs=[['sleepTrend','sleepHours','Sleep duration','h',12],['recoveryTrend','recovery','Recovery','%',100],['strainTrend','strain','Strain','',21]];
  for(const [id,key,label,unit,max] of specs){
-  const el=document.getElementById(id);if(!el)continue;
+  const el=$(id);if(!el)continue;
   const items=rows.filter(r=>typeof r[key]==='number'&&Number.isFinite(r[key])).slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
   if(!items.length){el.innerHTML='<p class="dim">No '+label.toLowerCase()+' history available yet. Import records containing this metric to see a trend.</p>';continue;}
   const vals=items.map(r=>Math.max(0,Math.min(max,r[key]))),gap=3,bw=Math.max(2,(100-gap*(vals.length-1))/vals.length);
@@ -440,7 +329,7 @@ function renderTrendCharts(rows){
  }
 }
 function renderStressHistory(rows){
- const el=document.getElementById('stressHistory');if(!el)return;
+ const el=$('stressHistory');if(!el)return;
  const items=rows.filter(r=>typeof r.stressScore==='number'&&Number.isFinite(r.stressScore)).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
  if(!items.length){el.innerHTML='<p class="dim">No physiological stress history available. Import a compatible data export to see measured records.</p>';return;}
  el.innerHTML=items.map(r=>'<div class="row"><span>'+r.date+'</span><b>'+r.stressScore+'</b></div>').join('');
@@ -448,22 +337,22 @@ function renderStressHistory(rows){
 function importedSummary(){
  const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
  const files=all.length,dates=rows.map(x=>x.date).filter(Boolean).sort();
- document.getElementById('importStatus').textContent=files?files+' CSV file(s) saved on this device.':'No history imported yet.';
- if(!rows.length){document.getElementById('historySummary').textContent=files?'Files saved, but no dated metric records were recognized. Check that you selected WHOOP CSV export files.':'After importing, your past WHOOP metrics will appear here.';return}
+ $('importStatus').textContent=files?files+' CSV file(s) saved on this device.':'No history imported yet.';
+ if(!rows.length){$('historySummary').textContent=files?'Files saved, but no dated metric records were recognized. Check that you selected WHOOP CSV export files.':'After importing, your past WHOOP metrics will appear here.';return}
  const vals=k=>rows.map(x=>x[k]).filter(x=>typeof x==='number'&&Number.isFinite(x));
  const mean=k=>{const a=vals(k);return a.length?(a.reduce((s,n)=>s+n,0)/a.length):null};
  const fmt=(n,d=0)=>n==null?'—':n.toFixed(d);
- document.getElementById('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h · Steps: '+fmt(mean('steps'),0)+'<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
+ $('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h · Steps: '+fmt(mean('steps'),0)+'<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
  applyImportedHistory();
 }
-document.getElementById('addWhoopData').onclick=()=>document.getElementById('whoopFiles').click();
-function refreshImportControls(){const n=load(importedKey,[]).length,rows=load(historyRowsKey,[]).length,skipped=load('whoop_no_data_v1',false);document.getElementById('importStatus').textContent=n?`WHOOP data added · ${n} CSV file(s), ${rows} dated records`:skipped?'No past WHOOP data added. You can import it later.':'No WHOOP data added yet.';document.getElementById('importStatus').style.display=n?'none':'block';document.getElementById('removeWhoopData').disabled=!n;document.getElementById('removeWhoopData').style.opacity=n?'1':'.45';document.getElementById('noWhoopData').style.display=n||skipped?'none':'block'}
-document.getElementById('noWhoopData').onclick=()=>{save('whoop_no_data_v1',true);refreshImportControls()};
-document.getElementById('removeWhoopData').onclick=()=>{if(!load(importedKey,[]).length)return;if(!confirm('Remove all imported WHOOP data from this account?'))return;save(importedKey,[]);save(historyRowsKey,[]);save('whoop_no_data_v1',false);localStorage.removeItem(scopedKey('wk_dashboard_imported_v1'));location.reload()};
-document.getElementById('supportForm').onsubmit=e=>{e.preventDefault();const email=document.getElementById('supportEmail').value.trim(),message=document.getElementById('supportMessage').value.trim();location.href='mailto:sasha.whoopkiller@gmail.com?subject='+encodeURIComponent('WHOOP-KILLER support request')+'&body='+encodeURIComponent('From: '+email+'\\n\\n'+message)};
-document.getElementById('whoopFiles').onchange=async e=>{
+$('addWhoopData').onclick=()=>$('whoopFiles').click();
+function refreshImportControls(){const n=load(importedKey,[]).length,rows=load(historyRowsKey,[]).length,skipped=load('whoop_no_data_v1',false);$('importStatus').textContent=n?`WHOOP data added · ${n} CSV file(s), ${rows} dated records`:skipped?'No past WHOOP data added. You can import it later.':'No WHOOP data added yet.';$('importStatus').style.display=n?'none':'block';$('removeWhoopData').disabled=!n;$('removeWhoopData').style.opacity=n?'1':'.45';$('noWhoopData').style.display=n||skipped?'none':'block'}
+$('noWhoopData').onclick=()=>{save('whoop_no_data_v1',true);refreshImportControls()};
+$('removeWhoopData').onclick=()=>{if(!load(importedKey,[]).length)return;if(!confirm('Remove all imported WHOOP data from this account?'))return;save(importedKey,[]);save(historyRowsKey,[]);save('whoop_no_data_v1',false);localStorage.removeItem(scopedKey('wk_dashboard_imported_v1'));location.reload()};
+$('supportForm').onsubmit=e=>{e.preventDefault();const email=$('supportEmail').value.trim(),message=$('supportMessage').value.trim();location.href='mailto:sasha.whoopkiller@gmail.com?subject='+encodeURIComponent('WHOOP-KILLER support request')+'&body='+encodeURIComponent('From: '+email+'\\n\\n'+message)};
+$('whoopFiles').onchange=async e=>{
  const files=[...(e.target.files||[])];if(!files.length)return;
- document.getElementById('importStatus').textContent='Reading WHOOP export…';
+ $('importStatus').textContent='Reading WHOOP export…';
  const all=load(importedKey,[]),known=new Set(all.map(x=>x.name+'|'+x.size));
  const mapped=load(historyRowsKey,[]);let added=0,recognized=0;
  for(const file of files){
@@ -476,51 +365,51 @@ document.getElementById('whoopFiles').onchange=async e=>{
   }catch(err){console.error('WHOOP import failed',file.name,err)}
  }
  save(importedKey,all);save(historyRowsKey,mapped);save('whoop_no_data_v1',false);importedSummary();applyImportedHistory();
- if(added)document.getElementById('importStatus').textContent+=' Added '+added+' file(s); recognized '+recognized.toLocaleString()+' dated metric records.';
- else document.getElementById('importStatus').textContent+=' No new files; selected files were already imported.';
+ if(added)$('importStatus').textContent+=' Added '+added+' file(s); recognized '+recognized.toLocaleString()+' dated metric records.';
+ else $('importStatus').textContent+=' No new files; selected files were already imported.';
  e.target.value='';refreshImportControls();
 };
-if(document.getElementById('exportWhoop'))document.getElementById('exportWhoop').onclick=()=>{
+if($('exportWhoop'))$('exportWhoop').onclick=()=>{
  const rows=load(historyRowsKey,[]);
- if(!rows.length){document.getElementById('importStatus').textContent='There is no imported history to export yet.';return}
+ if(!rows.length){$('importStatus').textContent='There is no imported history to export yet.';return}
  const columns=[...new Set(rows.flatMap(row=>Object.keys(row&&typeof row==='object'?row:{})))];
  const cell=value=>{if(value===null||value===undefined)return '';const raw=typeof value==='object'?JSON.stringify(value):String(value);return '"'+raw.replace(/"/g,'""')+'"';};
  const csv=[columns.map(cell).join(','),...rows.map(row=>columns.map(key=>cell(row[key])).join(','))].join('\\r\\n');
  const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-health-data.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- document.getElementById('importStatus').textContent='Exported '+rows.length+' records as CSV.';
+ $('importStatus').textContent='Exported '+rows.length+' records as CSV.';
 };
 rebuildNormalizedHistory();importedSummary();applyImportedHistory();refreshImportControls();
 // Multi-user local accounts. Each user's app data is kept in a separate local storage namespace.
 const profileKey='wk_profile_v1',authKey='wk_accounts_v2';
-const gate=document.getElementById('onboarding');
+const gate=$('onboarding');
 function loadAuth(){try{return JSON.parse(localStorage.getItem(authKey)||'{}')}catch(e){return {}}}
 function saveAuth(a){localStorage.setItem(authKey,JSON.stringify(a))}
 async function passwordHash(p){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function showGate(id){gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function showGate(id){gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));$(id).classList.add('on')}
 function finishSetup(){gate.classList.remove('on');document.querySelector('main').style.display='';document.querySelector('nav').style.display=''}
-window.account=null;let editingAccount=false;
-function refreshAccount(){window.account=window.activeUserId?load(profileKey,null):null;document.getElementById('accountName').textContent=window.account?.name||'No account connected';document.getElementById('accountEmail').textContent=window.account?.email||'';document.getElementById('accountStatus').textContent=account?'Signed in on this device':'You are signed out';document.getElementById('connectAccount').textContent=account?'Account connected':'Sign in to your account'}
-function activateAccount(email){window.activeUserId=email.toLowerCase();const p=loadAuth()[window.activeUserId].profile;me={age:p.age,kg:p.weight,sex:'m'};save(profileKey,p);save('me',me);data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};history=load('history',[]);rebuildNormalizedHistory();importedSummary();applyImportedHistory();update();refreshAccount();refreshImportControls();finishSetup()}
-document.getElementById('createProfile').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),a=loadAuth();const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email};if(editingAccount){if(!window.activeUserId||!a[window.activeUserId])return;if(email!==window.activeUserId&&a[email]){alert('That email is already used by another window.account.');return}const entry=a[window.activeUserId];delete a[window.activeUserId];entry.profile=p;if(password){entry.passwordHash=await passwordHash(password)}a[email]=entry;saveAuth(a);window.activeUserId=email;save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});editingAccount=false;refreshAccount();refreshImportControls();finishSetup();return}if(a[email]){alert('An account with this email already exists. Please sign in.');showGate('signinStep');return}a[email]={profile:p,passwordHash:await passwordHash(password),createdAt:new Date().toISOString()};saveAuth(a);activateAccount(email)};
-document.getElementById('signinForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(String(f.get('password')))){document.getElementById('signinError').textContent='Email or password is incorrect.';return}activateAccount(email)};
-document.getElementById('showSignin').onclick=()=>showGate('signinStep');document.getElementById('backSignup').onclick=()=>showGate('profileStep');
-document.getElementById('toggleSignupPassword').onclick=()=>{const i=document.getElementById('signupPassword'),v=i.type==='password';i.type=v?'text':'password';document.getElementById('toggleSignupPassword').textContent=v?'Hide':'Show'};
-document.getElementById('toggleSigninPassword').onclick=()=>{const i=document.getElementById('signinPassword'),v=i.type==='password';i.type=v?'text':'password';document.getElementById('toggleSigninPassword').textContent=v?'Hide':'Show'};
-window.activeUserId=null;window.account=null;editingAccount=false;document.getElementById('onboarding').classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));document.getElementById('profileStep').classList.add('on');refreshAccount();
+let account=null,editingAccount=false;
+function refreshAccount(){account=activeUserId?load(profileKey,null):null;$('accountName').textContent=account?.name||'No account connected';$('accountEmail').textContent=account?.email||'';$('accountStatus').textContent=account?'Signed in on this device':'You are signed out';$('connectAccount').textContent=account?'Account connected':'Sign in to your account'}
+function activateAccount(email){activeUserId=email.toLowerCase();const p=loadAuth()[activeUserId].profile;me={age:p.age,kg:p.weight,sex:'m'};save(profileKey,p);save('me',me);data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};history=load('history',[]);rebuildNormalizedHistory();importedSummary();applyImportedHistory();update();refreshAccount();refreshImportControls();finishSetup()}
+$('createProfile').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),a=loadAuth();const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email};if(editingAccount){if(!activeUserId||!a[activeUserId])return;if(email!==activeUserId&&a[email]){alert('That email is already used by another account.');return}const entry=a[activeUserId];delete a[activeUserId];entry.profile=p;if(password){entry.passwordHash=await passwordHash(password)}a[email]=entry;saveAuth(a);activeUserId=email;save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});editingAccount=false;refreshAccount();refreshImportControls();finishSetup();return}if(a[email]){alert('An account with this email already exists. Please sign in.');showGate('signinStep');return}a[email]={profile:p,passwordHash:await passwordHash(password),createdAt:new Date().toISOString()};saveAuth(a);activateAccount(email)};
+$('signinForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(String(f.get('password')))){$('signinError').textContent='Email or password is incorrect.';return}activateAccount(email)};
+$('showSignin').onclick=()=>showGate('signinStep');$('backSignup').onclick=()=>showGate('profileStep');
+$('toggleSignupPassword').onclick=()=>{const i=$('signupPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSignupPassword').textContent=v?'Hide':'Show'};
+$('toggleSigninPassword').onclick=()=>{const i=$('signinPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSigninPassword').textContent=v?'Hide':'Show'};
+activeUserId=null;account=null;editingAccount=false;document.getElementById('onboarding').classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));document.getElementById('profileStep').classList.add('on');refreshAccount();
 // Explicitly bind the Profile actions after the page UI has been created.
-document.getElementById('connectAccount').onclick=()=>{editingAccount=false;document.getElementById('signinError').textContent='';showGate('signinStep')};
-document.getElementById('editAccount').onclick=()=>{if(!window.activeUserId){editingAccount=false;showGate('signinStep');return}const entry=loadAuth()[window.activeUserId];if(!entry){alert('Please sign in again to edit your profile.');showGate('signinStep');return}window.account=entry.profile;editingAccount=true;const f=document.getElementById('createProfile');for(const key of ['name','age','weight','height','country','location','email'])if(f.elements[key])f.elements[key].value=account[key]??'';f.elements.password.value='';f.elements.password.required=false;f.elements.password.placeholder='Leave blank to keep your current password';showGate('profileStep')};
-document.getElementById('disconnectAccount').onclick=()=>{if(!window.activeUserId){alert('You are already signed out.');showGate('signinStep');return}if(!confirm('Log out of WHOOP-KILLER? Your data will stay saved on this device.'))return;window.activeUserId=null;window.account=null;editingAccount=false;refreshAccount();showGate('signinStep')};
+$('connectAccount').onclick=()=>{editingAccount=false;$('signinError').textContent='';showGate('signinStep')};
+$('editAccount').onclick=()=>{if(!activeUserId){editingAccount=false;showGate('signinStep');return}const entry=loadAuth()[activeUserId];if(!entry){alert('Please sign in again to edit your profile.');showGate('signinStep');return}account=entry.profile;editingAccount=true;const f=$('createProfile');for(const key of ['name','age','weight','height','country','location','email'])if(f.elements[key])f.elements[key].value=account[key]??'';f.elements.password.value='';f.elements.password.required=false;f.elements.password.placeholder='Leave blank to keep your current password';showGate('profileStep')};
+$('disconnectAccount').onclick=()=>{if(!activeUserId){alert('You are already signed out.');showGate('signinStep');return}if(!confirm('Log out of WHOOP-KILLER? Your data will stay saved on this device.'))return;activeUserId=null;account=null;editingAccount=false;refreshAccount();showGate('signinStep')};
 let pendingDeleteEmail=null;
-document.getElementById('deleteAccount').onclick=()=>{pendingDeleteEmail=null;document.getElementById('deleteForm').reset();document.getElementById('deleteError').textContent='';showGate('deleteStep')};
-document.getElementById('deleteForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(password)){document.getElementById('deleteError').textContent='The email or password is incorrect. Nothing has been deleted.';return}pendingDeleteEmail=email;showGate('confirmDeleteStep')};
-document.getElementById('confirmDelete').onclick=()=>{if(!pendingDeleteEmail)return;const id=pendingDeleteEmail,a=loadAuth();if(!a[id]){alert('This account could not be found.');return}delete a[id];saveAuth(a);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('wk_user_'+id+'_')||k===profileKey))localStorage.removeItem(k)}pendingDeleteEmail=null;window.activeUserId=null;window.account=null;editingAccount=false;refreshAccount();alert('Your account and its data on this device have been deleted.');showGate('profileStep')};
-document.getElementById('cancelDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
-document.getElementById('cancelConfirmDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
-document.getElementById('toggleDeletePassword').onclick=()=>{const i=document.getElementById('deletePassword'),v=i.type==='password';i.type=v?'text':'password';document.getElementById('toggleDeletePassword').textContent=v?'Hide':'Show'};
-document.getElementById('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),status=document.getElementById('supportStatus');if(!form.reportValidity())return;button.disabled=true;button.textContent='Sending…';status.textContent='Sending your message securely…';status.style.color='var(--muted)';try{const payload={name:window.account?.name||'WHOOP-KILLER user',email:document.getElementById('supportEmail').value.trim(),message:document.getElementById('supportMessage').value.trim(),_subject:'WHOOP-KILLER support request'};const response=await fetch('https://formsubmit.co/ajax/sasha.whoopkiller@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});let result={};try{result=await response.json()}catch(_){}if(!response.ok||result.success===false||result.success===undefined&&result.message&&/error|invalid/i.test(result.message)){throw new Error(result.message||'The message could not be sent. Please try again.')}form.reset();status.textContent='Thank you for contacting WHOOP-KILLER support. Your message has been received. Our team will reply within 48 hours.';status.style.color='var(--g)'}catch(err){status.textContent='We could not send your message right now. Please try again later or email sasha.whoopkiller@gmail.com.';status.style.color='var(--o)'}finally{button.disabled=false;button.textContent='Send message'}};
-document.getElementById('startConnect').onclick=()=>{finishSetup();document.getElementById('connect').click()};document.getElementById('skipConnect').onclick=finishSetup;
+$('deleteAccount').onclick=()=>{pendingDeleteEmail=null;$('deleteForm').reset();$('deleteError').textContent='';showGate('deleteStep')};
+$('deleteForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(password)){$('deleteError').textContent='The email or password is incorrect. Nothing has been deleted.';return}pendingDeleteEmail=email;showGate('confirmDeleteStep')};
+$('confirmDelete').onclick=()=>{if(!pendingDeleteEmail)return;const id=pendingDeleteEmail,a=loadAuth();if(!a[id]){alert('This account could not be found.');return}delete a[id];saveAuth(a);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('wk_user_'+id+'_')||k===profileKey))localStorage.removeItem(k)}pendingDeleteEmail=null;activeUserId=null;account=null;editingAccount=false;refreshAccount();alert('Your account and its data on this device have been deleted.');showGate('profileStep')};
+$('cancelDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
+$('cancelConfirmDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
+$('toggleDeletePassword').onclick=()=>{const i=$('deletePassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleDeletePassword').textContent=v?'Hide':'Show'};
+$('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),status=$('supportStatus');if(!form.reportValidity())return;button.disabled=true;button.textContent='Sending…';status.textContent='Sending your message securely…';status.style.color='var(--muted)';try{const payload={name:account?.name||'WHOOP-KILLER user',email:$('supportEmail').value.trim(),message:$('supportMessage').value.trim(),_subject:'WHOOP-KILLER support request'};const response=await fetch('https://formsubmit.co/ajax/sasha.whoopkiller@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});let result={};try{result=await response.json()}catch(_){}if(!response.ok||result.success===false||result.success===undefined&&result.message&&/error|invalid/i.test(result.message)){throw new Error(result.message||'The message could not be sent. Please try again.')}form.reset();status.textContent='Thank you for contacting WHOOP-KILLER support. Your message has been received. Our team will reply within 48 hours.';status.style.color='var(--g)'}catch(err){status.textContent='We could not send your message right now. Please try again later or email sasha.whoopkiller@gmail.com.';status.style.color='var(--o)'}finally{button.disabled=false;button.textContent='Send message'}};
+$('startConnect').onclick=()=>{finishSetup();$('connect').click()};$('skipConnect').onclick=finishSetup;
 
 </script>
 
@@ -550,49 +439,6 @@ document.getElementById('startConnect').onclick=()=>{finishSetup();document.getE
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import JSZip from 'https://esm.sh/jszip@3.10.1';
 const supabase = createClient('https://xmjclgvpvmaswicclfcp.supabase.co','sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17');
-/* Cross-script safety: provide Academy loader inside the module if the classic UI script did not expose it. */
-if(typeof window.loadAcademyAdmin!=='function'){
- window.loadAcademyAdmin=async function(userId){
-  const nav=document.querySelector('nav');
-  const {data:memberships,error}=await supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',userId);
-  if(error){console.error('Academy membership lookup:',error);return}
-  const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
-  window.academyStaff=staff;
-  nav.querySelector('[data-t="Academy"]')?.remove();
-  if(!staff.length)return;
-  const button=document.createElement('button');
-  button.dataset.t='Academy';button.textContent='Academy';nav.appendChild(button);
-  button.onclick=()=>{
-   document.querySelectorAll('main section').forEach(x=>x.classList.toggle('on',x.id==='Academy'));
-   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===button));
-   const host=document.getElementById('academyMembers');
-   if(host)host.innerHTML='<p class="dim">Academy access is active. Reload the page if the member directory does not appear.</p>';
-   if(typeof window.renderAcademyMembers==='function')window.renderAcademyMembers(staff);
-  };
-  const academyName=document.getElementById('academyName');
-  if(academyName)academyName.textContent=staff[0].academies?.name||'Your academy';
- };
-}
-
-/* Defensive dashboard bridge: the account module must still work if the earlier UI script fails to initialise. */
-if(!window.data){
- window.data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
-}
-if(typeof window.update!=='function'){
- window.update=()=>{
-  document.querySelectorAll('[data-k]').forEach(node=>{
-   const key=node.dataset.k;
-   if(Object.prototype.hasOwnProperty.call(window.data,key)){node.textContent=window.data[key];return;}
-   const base=key.slice(0,-1),value=window.data[base];
-   node.textContent=value==='--'||value===undefined?'--':Math.round(key==='strainp'?Number(value)/21*100:Number(value))+'%';
-  });
-  document.querySelectorAll('[data-bar]').forEach(node=>{
-   const key=node.dataset.bar,value=Number(window.data[key])||0;
-   node.style.width=(value/(key==='strain'?21:100)*100)+'%';
-  });
- };
-}
-window.supabase = supabase; // Expose the client to the Academy functions in the classic script.
 const el=id=>document.getElementById(id);
 const gateEl=el('onboarding');
 function gate(step){
@@ -629,12 +475,7 @@ function enter(){
  if(nav)nav.style.display='flex';
 }
 function msg(node,text){node.textContent=text;}
-function setNoData(){
- if(!window.data||typeof window.data!=='object')window.data={};
- const defaults={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
- for(const key of Object.keys(defaults))window.data[key]=defaults[key];
- if(typeof window.update==='function')window.update();
-}
+function setNoData(){data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};update();}
 function showCloudRows(rows){
  setNoData();
  const keys={recovery:'rec',stressScore:'stress',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
@@ -646,15 +487,15 @@ function showCloudRows(rows){
   for(const k of ['awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime'])if(p[k]!==null&&p[k]!==undefined&&p[k]!=='')latest[k]=p[k];
  }
  for(const [k,n] of Object.entries(latest)){
-  if(['sleepStart','wakeTime'].includes(k))window.data[k]=String(n);
-  else if(['awakeMinutes','lightMinutes','deepMinutes','remMinutes'].includes(k))window.data[k]=formatDuration(n);
-  else window.data[k]=Math.round(n*10)/10;
+  if(['sleepStart','wakeTime'].includes(k))data[k]=String(n);
+  else if(['awakeMinutes','lightMinutes','deepMinutes','remMinutes'].includes(k))data[k]=formatDuration(n);
+  else data[k]=Math.round(n*10)/10;
  }
  const valid=Object.keys(latest).length>0;
- if(valid)window.data.tag='IMPORTED DATA';
+ if(valid)data.tag='IMPORTED DATA';
  // Recovery is shown only when the source provides an actual recovery score.
  // Strain is shown only when supplied by WHOOP/NOOP; it is not guessed from a short HR sample.
- window.update();
+ update();
 }
 function formatDuration(minutes){
  if(typeof minutes!=='number'||!Number.isFinite(minutes))return '--';
@@ -662,12 +503,6 @@ function formatDuration(minutes){
  return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
 }
 async function loadCloudData(userId){
- const inviteToken=new URLSearchParams(window.location.search).get('academy_invite');
- if(inviteToken){
-  const {data:academyName,error:inviteError}=await supabase.rpc('accept_academy_invite',{p_token:inviteToken});
-  if(inviteError)throw new Error('Academy invitation failed: '+inviteError.message);
-  alert('You joined '+academyName+'. Welcome to the academy!');
- }
  const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:true}).limit(10000);
  if(error)throw error;
  showCloudRows(rows||[]);
@@ -685,69 +520,15 @@ async function loadCloudData(userId){
   if(createError)throw createError;
   profile=created;
  }
- window.account={name:profile.full_name||'',email:user?.email||''};
- {
-  const {data:academyMemberships,error:academyError}=await supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',userId);
-  if(academyError) console.error('Academy membership lookup:',academyError);
-  else {
-   const academyStaff=(academyMemberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
-   window.academyStaff=academyStaff;
-   const academyNav=document.querySelector('nav');
-   academyNav.querySelector('[data-t="Academy"]')?.remove();
-   if(academyStaff.length){
-    const academyButton=document.createElement('button');
-    academyButton.dataset.t='Academy';academyButton.textContent='Academy';academyNav.appendChild(academyButton);
-    academyButton.onclick=async()=>{
-     document.querySelectorAll('main section').forEach(section=>section.classList.toggle('on',section.id==='Academy'));
-     document.querySelectorAll('nav button').forEach(button=>button.classList.toggle('on',button===academyButton));
-     const host=document.getElementById('academyMembers');
-     host.innerHTML='<p class="dim">Loading members…</p>';
-     const {data:directory,error:directoryError}=await supabase.rpc('get_academy_directory',{p_academy_id:academyStaff[0].academy_id});
-     if(directoryError){host.innerHTML='<p class="dim">Could not load academy members: '+directoryError.message+'</p>';return;}
-     const members=directory||[];
-     document.getElementById('academyMemberCount').textContent=String(members.length);
-     host.innerHTML=members.length?members.map(member=>'<div class="leader-row"><div class="leader-main"><b>'+String(member.full_name||'Member').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><br><small>'+String(member.role||'athlete')+'</small></div></div>').join(''):'<p class="dim">No academy members found.</p>';
-     document.getElementById('academyName').textContent=academyStaff[0].academies?.name||'Your academy';
-    };
-    document.getElementById('academyName').textContent=academyStaff[0].academies?.name||'Your academy';
-   }
-  }
- }
- el('accountName').textContent=window.account.name||'Account connected';
- el('accountEmail').textContent=window.account.email;
+ account={name:profile.full_name||'',email:user?.email||''};
+ await loadAcademyAdmin();
+ el('accountName').textContent=account.name||'Account connected';
+ el('accountEmail').textContent=account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
  el('connectAccount').textContent='Account connected';
 }
 function profileFormValues(){const f=new FormData(el('createProfile'));return {full_name:String(f.get('name')||'').trim(),age:Number(f.get('age')),weight_kg:Number(f.get('weight')),height_cm:Number(f.get('height')),country:String(f.get('country')||'').trim(),region:String(f.get('location')||'').trim()};}
 el('showSignin').onclick=()=>gate('signinStep');
-el('forgotPassword').onclick=()=>{el('requestPasswordReset').reset();msg(el('recoveryRequestStatus'),'');gate('passwordRecoveryStep');const email=el('signinForm').elements.email.value.trim();if(email)el('requestPasswordReset').elements.email.value=email;};
-el('backToSignin').onclick=()=>gate('signinStep');
-el('requestPasswordReset').onsubmit=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')||'').trim().toLowerCase(),button=e.currentTarget.querySelector('button[type=submit]');
- button.disabled=true;button.textContent='Sending…';msg(el('recoveryRequestStatus'),'');
- try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://sashaznutts.github.io/app/'});if(error)throw error;
-  msg(el('recoveryRequestStatus'),'If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder.');
- }catch(err){msg(el('recoveryRequestStatus'),'Could not send reset email: '+(err.message||'Please try again.'));}
- finally{button.disabled=false;button.textContent='Send reset link';}
-};
-el('saveNewPassword').onsubmit=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),password=String(f.get('password')||''),confirm=String(f.get('confirm')||''),button=e.currentTarget.querySelector('button[type=submit]');
- if(password.length<8){msg(el('recoverySaveStatus'),'Use at least 8 characters.');return;}
- if(password!==confirm){msg(el('recoverySaveStatus'),'The passwords do not match.');return;}
- button.disabled=true;button.textContent='Saving…';msg(el('recoverySaveStatus'),'');
- try{const {data,error}=await supabase.auth.updateUser({password});if(error)throw error;if(!data?.user)throw new Error('Password update was not confirmed.');
-  msg(el('recoverySaveStatus'),'Password updated. You can now sign in with your new password.');
-  e.currentTarget.reset();setTimeout(()=>gate('signinStep'),1200);
- }catch(err){msg(el('recoverySaveStatus'),'Could not update password: '+(err.message||'The reset link may have expired. Request a new one.'));}
- finally{button.disabled=false;button.textContent='Save new password';}
-};
-supabase.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'){
-  el('requestPasswordReset').style.display='none';el('saveNewPassword').style.display='block';
-  el('recoveryTitle').textContent='Choose a new password';el('recoveryDescription').textContent='Enter and confirm your new password.';
-  gate('passwordRecoveryStep');
- }
-});
 el('backSignup').onclick=()=>gate('profileStep');
 el('createProfile').onsubmit=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||'');
@@ -758,7 +539,7 @@ el('createProfile').onsubmit=async e=>{
  if(!auth.session){alert('Account created. Check your email to confirm it, then sign in.');gate('signinStep');button.disabled=false;button.textContent='Create account';return}
  const {error:pe}=await supabase.from('profiles').upsert({id:auth.user.id,...p});
  if(pe){alert('Account created, but profile could not be saved: '+pe.message);button.disabled=false;button.textContent='Create account';return}
- window.activeUserId=auth.user.id;await loadCloudData(window.activeUserId);enter();button.disabled=false;button.textContent='Create account';
+ activeUserId=auth.user.id;await loadCloudData(activeUserId);enter();button.disabled=false;button.textContent='Create account';
 };
 el('signinForm').onsubmit=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),button=e.currentTarget.querySelector('button[type=submit]');
@@ -767,8 +548,8 @@ el('signinForm').onsubmit=async e=>{
   const {data:auth,error}=await supabase.auth.signInWithPassword({email,password});
   if(error)throw error;
   if(!auth?.user)throw new Error('Supabase did not return a signed-in user.');
-  window.activeUserId=auth.user.id;
-  await loadCloudData(window.activeUserId);
+  activeUserId=auth.user.id;
+  await loadCloudData(activeUserId);
   refreshImportControls();
   enter();
  }catch(error){
@@ -784,8 +565,8 @@ el('signinForm').onsubmit=async e=>{
   const {data:{session},error}=await supabase.auth.getSession();
   if(error)throw error;
   if(session?.user){
-   window.activeUserId=session.user.id;
-   await loadCloudData(window.activeUserId);
+   activeUserId=session.user.id;
+   await loadCloudData(activeUserId);
    refreshImportControls();
    enter();
   }
@@ -796,7 +577,7 @@ el('disconnectAccount').onclick=async()=>{
  const button=el('disconnectAccount');button.disabled=true;
  try{
   const {error}=await supabase.auth.signOut();if(error)throw error;
-  window.activeUserId=null;window.account=null;setNoData();
+  activeUserId=null;account=null;setNoData();
   el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Signed out';
   gate('signinStep');
  }catch(error){alert('Could not log out: '+error.message)}
@@ -807,7 +588,7 @@ el('editAccount').onclick=async()=>{
  try{
   const {data:{user},error:authError}=await supabase.auth.getUser();if(authError)throw authError;
   if(!user){gate('signinStep');return}
-  window.activeUserId=user.id;
+  activeUserId=user.id;
   const {data:p,error}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();
   if(error)throw error;
   const f=el('accountEditForm');
@@ -840,8 +621,8 @@ el('deleteForm').onsubmit=async e=>{
  try{
   const {data:auth,error}=await supabase.auth.signInWithPassword({email,password});
   if(error)throw error;
-  if(window.activeUserId&&auth.user.id!==window.activeUserId)throw new Error('Please enter the credentials for the account currently signed in.');
-  window.activeUserId=auth.user.id;gate('confirmDeleteStep');
+  if(activeUserId&&auth.user.id!==activeUserId)throw new Error('Please enter the credentials for the account currently signed in.');
+  activeUserId=auth.user.id;gate('confirmDeleteStep');
  }catch(err){msg(el('deleteError'),err.message||'Email or password is incorrect. Nothing has been deleted.')}
  finally{button.disabled=false}
 };
@@ -852,7 +633,7 @@ el('confirmDelete').onclick=async()=>{
   if(!user)throw new Error('Please sign in again before deleting your account.');
   const {error}=await supabase.functions.invoke('delete-own-account',{method:'POST'});
   if(error)throw error;
-  await supabase.auth.signOut();window.activeUserId=null;window.account=null;setNoData();
+  await supabase.auth.signOut();activeUserId=null;account=null;setNoData();
   el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Account deleted';
   alert('Your WHOOP-KILLER account has been permanently deleted.');
   gate('profileStep');
@@ -861,10 +642,10 @@ el('confirmDelete').onclick=async()=>{
 };
 el('cancelDelete').onclick=()=>gate('signinStep');
 el('cancelConfirmDelete').onclick=()=>gate('signinStep');
-el('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type=submit]'),status=el('supportStatus');button.disabled=true;status.textContent='Sending…';try{const payload={name:window.account?.name||'WHOOP-KILLER user',email:el('supportEmail').value.trim(),message:el('supportMessage').value.trim(),_subject:'WHOOP-KILLER support request'};const response=await fetch('https://formsubmit.co/ajax/sasha.whoopkiller@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||result.success===false)throw Error(result.message||'Unable to send');form.reset();status.textContent='Thank you for contacting WHOOP-KILLER support. Your message has been received. Our team will reply within 48 hours.';}catch(err){status.textContent='Could not send right now. Email sasha.whoopkiller@gmail.com directly.'}finally{button.disabled=false}};
+el('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type=submit]'),status=el('supportStatus');button.disabled=true;status.textContent='Sending…';try{const payload={name:account?.name||'WHOOP-KILLER user',email:el('supportEmail').value.trim(),message:el('supportMessage').value.trim(),_subject:'WHOOP-KILLER support request'};const response=await fetch('https://formsubmit.co/ajax/sasha.whoopkiller@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||result.success===false)throw Error(result.message||'Unable to send');form.reset();status.textContent='Thank you for contacting WHOOP-KILLER support. Your message has been received. Our team will reply within 48 hours.';}catch(err){status.textContent='Could not send right now. Email sasha.whoopkiller@gmail.com directly.'}finally{button.disabled=false}};
 el('whoopFiles').onchange=async e=>{
  const files=[...(e.target.files||[])];if(!files.length)return;
- if(!window.activeUserId){alert('Sign in before importing WHOOP data.');e.target.value='';return}
+ if(!activeUserId){alert('Sign in before importing WHOOP data.');e.target.value='';return}
  el('importStatus').textContent='Reading WHOOP / NOOP export…';let recognized=0,uploaded=0,failed=[];
  for(const file of files){
   try{
@@ -886,7 +667,7 @@ el('whoopFiles').onchange=async e=>{
     const parsed=parseCSV(csv.text.replace(/^\\uFEFF/,'')),headers=parsed.shift()||[],raw=parsed.filter(r=>r.some(v=>v.trim())),rows=mapRows(headers,raw,csv.name);
     recognized+=rows.length;
     for(const row of rows){
-     payload.push({user_id:window.activeUserId,recorded_at:new Date(row.date+'T12:00:00Z').toISOString(),source:/noop/i.test(file.name)?'noop_export':'whoop_csv',record_type:'daily',payload:row});
+     payload.push({user_id:activeUserId,recorded_at:new Date(row.date+'T12:00:00Z').toISOString(),source:/noop/i.test(file.name)?'noop_export':'whoop_csv',record_type:'daily',payload:row});
     }
    }
    if(payload.length){
@@ -896,7 +677,7 @@ el('whoopFiles').onchange=async e=>{
    }
   }catch(err){console.error(err);failed.push(file.name+': '+err.message)}
  }
- const {data:rows,error:loadError}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',window.activeUserId).order('recorded_at',{ascending:true}).limit(10000);
+ const {data:rows,error:loadError}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true}).limit(10000);
  if(loadError){console.error(loadError);alert('Import finished, but cloud history could not be refreshed: '+loadError.message)}
  else showCloudRows(rows||[]);
  el('importStatus').textContent=uploaded?uploaded+' dated records imported from WHOOP / NOOP export(s).':'No dated metric records were found in the selected files.';
@@ -909,7 +690,7 @@ async function getCurrentHealthUser(){
  const {data:{user},error}=await supabase.auth.getUser();
  if(error)throw error;
  if(!user)throw new Error('Your session has expired. Please sign in again.');
- window.activeUserId=user.id;
+ activeUserId=user.id;
  return user.id;
 }
 async function downloadHealthExport(){
@@ -966,27 +747,7 @@ el('exportWhoop').onclick=async()=>{
 };
 el('noWhoopData').onclick=()=>{el('importStatus').textContent='No past WHOOP data added. You can import a CSV later.';};
 
-setNoData();window.activeUserId=null;window.account=null;el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Secure cloud account';gate('profileStep');
-</script>
-<script>
-/* Reliable password visibility controls for all account forms. */
-document.addEventListener('click', function(event) {
-  const button = event.target.closest('#toggleSignupPassword, #toggleSigninPassword, #toggleDeletePassword');
-  if (!button) return;
-  event.preventDefault();
-  const targets = {
-    toggleSignupPassword: 'signupPassword',
-    toggleSigninPassword: 'signinPassword',
-    toggleDeletePassword: 'deletePassword'
-  };
-  const input = document.getElementById(targets[button.id]);
-  if (!input) return;
-  const showing = input.type === 'password';
-  input.type = showing ? 'text' : 'password';
-  button.textContent = showing ? 'Hide' : 'Show';
-  button.setAttribute('aria-pressed', showing ? 'true' : 'false');
-  input.focus();
-});
+setNoData();activeUserId=null;account=null;el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Secure cloud account';gate('profileStep');
 </script>
 </body>
 </html>
