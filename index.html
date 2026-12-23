@@ -550,6 +550,30 @@ document.getElementById('startConnect').onclick=()=>{finishSetup();document.getE
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import JSZip from 'https://esm.sh/jszip@3.10.1';
 const supabase = createClient('https://xmjclgvpvmaswicclfcp.supabase.co','sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17');
+/* Cross-script safety: provide Academy loader inside the module if the classic UI script did not expose it. */
+if(typeof window.loadAcademyAdmin!=='function'){
+ window.loadAcademyAdmin=async function(userId){
+  const nav=document.querySelector('nav');
+  const {data:memberships,error}=await supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',userId);
+  if(error){console.error('Academy membership lookup:',error);return}
+  const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
+  window.academyStaff=staff;
+  nav.querySelector('[data-t="Academy"]')?.remove();
+  if(!staff.length)return;
+  const button=document.createElement('button');
+  button.dataset.t='Academy';button.textContent='Academy';nav.appendChild(button);
+  button.onclick=()=>{
+   document.querySelectorAll('main section').forEach(x=>x.classList.toggle('on',x.id==='Academy'));
+   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===button));
+   const host=document.getElementById('academyMembers');
+   if(host)host.innerHTML='<p class="dim">Academy access is active. Reload the page if the member directory does not appear.</p>';
+   if(typeof window.renderAcademyMembers==='function')window.renderAcademyMembers(staff);
+  };
+  const academyName=document.getElementById('academyName');
+  if(academyName)academyName.textContent=staff[0].academies?.name||'Your academy';
+ };
+}
+
 /* Defensive dashboard bridge: the account module must still work if the earlier UI script fails to initialise. */
 if(!window.data){
  window.data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
@@ -662,7 +686,7 @@ async function loadCloudData(userId){
   profile=created;
  }
  window.account={name:profile.full_name||'',email:user?.email||''};
- await window.loadAcademyAdmin(userId);
+ if(typeof window.loadAcademyAdmin==='function') await window.loadAcademyAdmin(userId);
  el('accountName').textContent=window.account.name||'Account connected';
  el('accountEmail').textContent=window.account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
