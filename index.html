@@ -686,7 +686,33 @@ async function loadCloudData(userId){
   profile=created;
  }
  window.account={name:profile.full_name||'',email:user?.email||''};
- if(typeof window.loadAcademyAdmin==='function') await window.loadAcademyAdmin(userId);
+ {
+  const {data:academyMemberships,error:academyError}=await supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',userId);
+  if(academyError) console.error('Academy membership lookup:',academyError);
+  else {
+   const academyStaff=(academyMemberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
+   window.academyStaff=academyStaff;
+   const academyNav=document.querySelector('nav');
+   academyNav.querySelector('[data-t="Academy"]')?.remove();
+   if(academyStaff.length){
+    const academyButton=document.createElement('button');
+    academyButton.dataset.t='Academy';academyButton.textContent='Academy';academyNav.appendChild(academyButton);
+    academyButton.onclick=async()=>{
+     document.querySelectorAll('main section').forEach(section=>section.classList.toggle('on',section.id==='Academy'));
+     document.querySelectorAll('nav button').forEach(button=>button.classList.toggle('on',button===academyButton));
+     const host=document.getElementById('academyMembers');
+     host.innerHTML='<p class="dim">Loading members…</p>';
+     const {data:directory,error:directoryError}=await supabase.rpc('get_academy_directory',{p_academy_id:academyStaff[0].academy_id});
+     if(directoryError){host.innerHTML='<p class="dim">Could not load academy members: '+directoryError.message+'</p>';return;}
+     const members=directory||[];
+     document.getElementById('academyMemberCount').textContent=String(members.length);
+     host.innerHTML=members.length?members.map(member=>'<div class="leader-row"><div class="leader-main"><b>'+String(member.full_name||'Member').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><br><small>'+String(member.role||'athlete')+'</small></div></div>').join(''):'<p class="dim">No academy members found.</p>';
+     document.getElementById('academyName').textContent=academyStaff[0].academies?.name||'Your academy';
+    };
+    document.getElementById('academyName').textContent=academyStaff[0].academies?.name||'Your academy';
+   }
+  }
+ }
  el('accountName').textContent=window.account.name||'Account connected';
  el('accountEmail').textContent=window.account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
