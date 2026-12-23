@@ -85,10 +85,10 @@ document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Stress','St
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 window.academyStaff=[];
 let currentAcademyInviteUrl='';
-async function loadAcademyAdmin(){
+async function loadAcademyAdmin(userId){
  const nav=document.querySelector('nav');
  const old=nav.querySelector('[data-t="Academy"]');if(old)old.remove();
- const {data:memberships,error}=await window.supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',activeUserId);
+ const {data:memberships,error}=await window.supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',userId);
  if(error){console.error('Academy membership lookup:',error);return}
  const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
  if(!staff.length)return;
@@ -634,7 +634,7 @@ async function loadCloudData(userId){
   profile=created;
  }
  account={name:profile.full_name||'',email:user?.email||''};
- await loadAcademyAdmin();
+ await loadAcademyAdmin(userId);
  el('accountName').textContent=account.name||'Account connected';
  el('accountEmail').textContent=account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
