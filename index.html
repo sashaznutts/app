@@ -287,7 +287,7 @@ $('whoopFiles').onchange=async e=>{
  else $('importStatus').textContent+=' No new files; selected files were already imported.';
  e.target.value='';refreshImportControls();
 };
-$('exportWhoop').onclick=()=>{
+if($('exportWhoop'))$('exportWhoop').onclick=()=>{
  const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
  if(!all.length){$('importStatus').textContent='There is no imported history to export yet.';return}
  const blob=new Blob([JSON.stringify({format:'whoop-killer-history-v2',exportedAt:new Date().toISOString(),files:all,normalizedHistory:rows},null,2)],{type:'application/json'});
@@ -422,7 +422,7 @@ el('whoopFiles').onchange=async e=>{
 };
 el('removeWhoopData').onclick=async()=>{if(!activeUserId)return alert('Sign in first.');if(!confirm('Permanently remove all imported WHOOP records from your cloud account?'))return;const {error}=await supabase.from('health_records').delete().eq('user_id',activeUserId).eq('source','whoop_csv');if(error)return alert(error.message);setNoData();el('importStatus').textContent='Imported WHOOP records removed from your cloud account.'};
 el('noWhoopData').onclick=()=>{el('importStatus').textContent='No past WHOOP data added. You can import a CSV later.';};
-el('exportWhoop').onclick=async()=>{if(!activeUserId)return alert('Sign in first.');const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true});if(error)return alert(error.message);const blob=new Blob([JSON.stringify({format:'whoop-killer-cloud-history-v1',records:rows},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-history.json';a.click();URL.revokeObjectURL(url)};
+if(el('exportWhoop'))el('exportWhoop').onclick=async()=>{if(!activeUserId)return alert('Sign in first.');const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true});if(error)return alert(error.message);const blob=new Blob([JSON.stringify({format:'whoop-killer-cloud-history-v1',records:rows},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-history.json';a.click();URL.revokeObjectURL(url)};
 setNoData();activeUserId=null;account=null;el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Secure cloud account';gate('profileStep');
 </script>
 </body>
