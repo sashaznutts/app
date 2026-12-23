@@ -5,7 +5,7 @@
  objectVersion = 56;
  objects = {
   A10000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WHOOPKILLERApp.swift; sourceTree = "<group>"; };
-  A10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+  A10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "../Info.plist"; sourceTree = "<group>"; };
   A10000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WHOOP-KILLER.app"; sourceTree = BUILT_PRODUCTS_DIR; };
   A10000000000000000000004 = {isa = PBXGroup; children = (A10000000000000000000001, A10000000000000000000002,); path = WHOOPKILLER; sourceTree = "<group>"; };
   A10000000000000000000005 = {isa = PBXGroup; children = (A10000000000000000000004, A10000000000000000000006,); sourceTree = "<group>"; };
