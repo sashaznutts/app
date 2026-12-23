@@ -388,7 +388,7 @@ el('backSignup').onclick=()=>gate('profileStep');
 el('createProfile').onsubmit=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||'');
  const p=profileFormValues();const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;button.textContent='Creating account…';
- const {data:auth,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:p.full_name}}});
+ const {data:auth,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:p.full_name},emailRedirectTo:'https://sashaznutts.github.io/app/'}});
  if(error){alert(error.message);button.disabled=false;button.textContent='Create account';return}
  if(!auth.user){alert('Could not create account. Please try again.');button.disabled=false;button.textContent='Create account';return}
  if(!auth.session){alert('Account created. Check your email to confirm it, then sign in.');gate('signinStep');button.disabled=false;button.textContent='Create account';return}
