@@ -69,7 +69,7 @@ window.activeUserId=null;const scopedKey=k=>window.activeUserId?'wk_user_'+windo
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(scopedKey(k)))??d}catch(e){return d}};
 const save=(k,x)=>{try{localStorage.setItem(scopedKey(k),JSON.stringify(x))}catch(e){}};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-let data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
+var data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
 let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
 
 function update(){
@@ -582,7 +582,7 @@ function enter(){
  if(nav)nav.style.display='flex';
 }
 function msg(node,text){node.textContent=text;}
-function setNoData(){data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};update();}
+function setNoData(){window.data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};window.update();}
 function showCloudRows(rows){
  setNoData();
  const keys={recovery:'rec',stressScore:'stress',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
@@ -594,12 +594,12 @@ function showCloudRows(rows){
   for(const k of ['awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime'])if(p[k]!==null&&p[k]!==undefined&&p[k]!=='')latest[k]=p[k];
  }
  for(const [k,n] of Object.entries(latest)){
-  if(['sleepStart','wakeTime'].includes(k))data[k]=String(n);
-  else if(['awakeMinutes','lightMinutes','deepMinutes','remMinutes'].includes(k))data[k]=formatDuration(n);
-  else data[k]=Math.round(n*10)/10;
+  if(['sleepStart','wakeTime'].includes(k))window.data[k]=String(n);
+  else if(['awakeMinutes','lightMinutes','deepMinutes','remMinutes'].includes(k))window.data[k]=formatDuration(n);
+  else window.data[k]=Math.round(n*10)/10;
  }
  const valid=Object.keys(latest).length>0;
- if(valid)data.tag='IMPORTED DATA';
+ if(valid)window.data.tag='IMPORTED DATA';
  // Recovery is shown only when the source provides an actual recovery score.
  // Strain is shown only when supplied by WHOOP/NOOP; it is not guessed from a short HR sample.
  update();
