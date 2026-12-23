@@ -1,23 +1,27 @@
 # WHOOP-KILLER native iOS app
 
-This Xcode project opens the existing WHOOP-KILLER dashboard inside a native iPhone app and adds a native Core Bluetooth bridge. The app does not require Bluefy.
+This folder contains the native SwiftUI iPhone app. It is separate from the existing GitHub Pages website.
 
-## Install on your iPhone
-1. On your Mac, open `ios/WHOOP-KILLER.xcodeproj` in Xcode.
-2. Connect your iPhone to the Mac and select it as the run destination.
-3. Open the WHOOP-KILLER target's Signing & Capabilities tab.
-4. Select your Apple ID under Team. If prompted, use a unique bundle identifier.
-5. Press Run and accept the Bluetooth permission prompt.
-6. In the app, open Profile and tap the WHOOP connection row.
+## Native features currently implemented
+- Native SwiftUI sign-in and account creation using the existing Supabase Auth project.
+- Session storage in the iOS Keychain.
+- Native Today, Sleep, Recovery and Profile tabs.
+- Reads the signed-in user's `profiles` and `health_records` rows from Supabase using the existing publishable key and the user's access token.
+- Native Core Bluetooth scan and connection flow for devices exposing the standard Bluetooth Heart Rate Service (0x180D) and Measurement characteristic (0x2A37).
+- No fabricated health metrics. Missing source data is shown as `--`.
 
-## What this starter currently does
-- Loads the existing hosted WHOOP-KILLER dashboard in a native app shell.
-- Receives the dashboard's Bluetooth connect request through a native WebKit message bridge.
-- Scans for devices whose advertised name contains WHOOP.
-- Attempts the standard Bluetooth Heart Rate Service (0x180D) and Measurement characteristic (0x2A37).
-- Sends standard heart-rate measurements back to the dashboard when the device exposes them.
+## Build and run
+1. Open `ios/WHOOP-KILLER.xcodeproj` in Xcode on a Mac.
+2. Select the `WHOOP-KILLER` scheme.
+3. In the app target's Signing & Capabilities, select your Apple Developer team. Keep the bundle identifier unique.
+4. Select an iPhone simulator and press Run to test the UI.
+5. To test Bluetooth, select a physical iPhone, connect it to the Mac, press Run and allow Bluetooth access.
 
-## Important limitations
-This is not yet a complete WHOOP protocol integration. WHOOP may not advertise the standard Heart Rate Service, and this code does not implement WHOOP-specific pairing, authentication, proprietary service decoding, or all-day background collection. A successful build or app install does not prove that the band exposes those measurements. These points must be tested with the actual WHOOP band. No health data is fabricated.
+The GitHub Actions workflow `.github/workflows/ios-build.yml` attempts an unsigned iOS Simulator build on each change to `ios/`.
 
-The existing Supabase account and dashboard remain hosted in the web project; this native shell loads that dashboard and does not replace its backend.
+## Important limitations before App Store release
+- This is a native app, but it is an initial implementation and must pass a successful Xcode build and physical-device tests before release.
+- The Bluetooth implementation supports the standard BLE Heart Rate Service only. WHOOP may use a private/proprietary protocol and may not expose that service. WHOOP-specific pairing, authentication and data decoding are not implemented or claimed to work.
+- HealthKit permissions and data reading are not yet implemented.
+- App Store submission still requires the owner's Apple Developer account, signing certificates/profiles, privacy disclosures, screenshots, and App Review approval.
+- The existing hosted web app and Supabase project are not replaced by this native target.
