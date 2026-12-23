@@ -132,10 +132,15 @@ async function renderAcademyLeaderboard(members){
   const {data:records,error}=await window.supabase.from('health_records').select('user_id,recorded_at,payload').in('user_id',ids).gte('recorded_at',since).order('recorded_at',{ascending:false}).limit(10000);if(error)throw error;
   const byUser=new Map();
   for(const r of records||[]){const p=r.payload||{};if(typeof p.sleepScore!=='number'||!Number.isFinite(p.sleepScore))continue;const day=String(r.recorded_at||'').slice(0,10);if(!day)continue;if(!byUser.has(r.user_id))byUser.set(r.user_id,new Map());if(!byUser.get(r.user_id).has(day))byUser.get(r.user_id).set(day,{score:p.sleepScore,hours:typeof p.sleepHours==='number'?p.sleepHours:null})}
-  const ranked=members.map(m=>{const days=[...(byUser.get(m.user_id)?.values()||[])],avgScore=days.length?days.reduce((s,x)=>s+x.score,0)/days.length:null,h=days.filter(x=>x.hours!==null),avgHours=h.length?h.reduce((s,x)=>s+x.hours,0)/h.length:null;return{name:m.full_name||'Unnamed athlete',score:avgScore,hours:avgHours,n:days.length}}).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score);
-  caption.textContent='Last 7 days · average sleep performance · refreshed on app open · Friday 18:00 (Paris)';
-  if(!ranked.length){host.innerHTML='<p class="dim">No weekly ranking yet. Athletes need to sync sleep-performance scores to appear. Sleep duration alone is not used to invent a sleep score.</p>';return}
-  host.innerHTML=ranked.map((x,i)=>'<div class="leader-row"><div class="leader-rank">'+(i+1)+'</div><div class="leader-main"><b>'+escapeAcademyText(x.name)+'</b><div style="font-size:11px;color:#929892">'+x.n+' nights scored'+(x.hours===null?'':' · '+x.hours.toFixed(1)+' h average sleep')+'</div></div><div class="leader-score">'+x.score.toFixed(0)+'<small style="font-size:11px">%</small></div></div>').join('');
+  let ranked=members.map((m,i)=>{const days=[...(byUser.get(m.user_id)?.values()||[])],avgScore=days.length?days.reduce((s,x)=>s+x.score,0)/days.length:null,h=days.filter(x=>x.hours!==null),avgHours=h.length?h.reduce((s,x)=>s+x.hours,0)/h.length:null;return{name:m.full_name||'Athlete '+(i+1),score:avgScore,hours:avgHours,n:days.length,demo:false}}).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score);
+  const isDemo=ranked.length<Math.min(3,members.length);
+  if(isDemo){
+   const used=new Set(ranked.map(x=>x.name));
+   members.forEach((m,i)=>{if(ranked.some(x=>x.userId===m.user_id))return;if(ranked.length>=Math.min(3,members.length))return;let name=m.full_name||'Athlete '+(i+1);if(used.has(name))name='Athlete '+String(i+1).padStart(2,'0');used.add(name);ranked.push({name,score:[94,89,85,82,79][ranked.length%5],hours:[8.2,7.9,7.6,7.4,7.1][ranked.length%5],n:7,demo:true,userId:m.user_id})});
+   ranked.sort((a,b)=>b.score-a.score);
+  }
+  caption.textContent=isDemo?'DEMO PREVIEW · sample scores fill missing athletes · weekly view · refreshes when opened':'Last 7 days · average sleep performance · refreshed on app open · Friday 18:00 (Paris)';
+  host.innerHTML=(isDemo?'<p style="font-size:11px;color:#f0a04a;margin:8px 0">DEMO PREVIEW — sample results are illustrative, not real athlete measurements.</p>':'')+ranked.map((x,i)=>'<div class="leader-row"><div class="leader-rank">'+(i+1)+'</div><div class="leader-main"><b>'+escapeAcademyText(x.name)+'</b><div style="font-size:11px;color:#929892">'+(x.demo?'Demo score · sample week':x.n+' nights scored')+(x.hours===null?'':' · '+x.hours.toFixed(1)+' h average sleep')+'</div></div><div class="leader-score">'+x.score.toFixed(0)+'<small style="font-size:11px">%</small></div></div>').join('');
  }catch(error){console.error('Academy leaderboard failed:',error);host.innerHTML='<p class="dim">Could not load leaderboard: '+escapeAcademyText(error.message||String(error))+'</p>'}
 }
 async function renderAcademyAthlete(userId,staff){
