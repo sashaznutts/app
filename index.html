@@ -53,7 +53,7 @@ page('Sleep','Your sleep performance and rest',
  `<h2>Sleep stages</h2><div class="card"><div class="row"><span>Awake</span><b data-k="awakeMinutes">--</b></div><div class="row"><span>Light sleep</span><b data-k="lightMinutes">--</b></div><div class="row"><span>Deep sleep</span><b data-k="deepMinutes">--</b></div><div class="row"><span>REM sleep</span><b data-k="remMinutes">--</b></div><div class="row"><span>Sleep start</span><b data-k="sleepStart">--</b></div><div class="row"><span>Wake time</span><b data-k="wakeTime">--</b></div><p class="dim">Sleep stages and times appear only when your imported WHOOP/NOOP file contains those records. Heart rate alone cannot identify sleep stages.</p></div>`)+
 page('Recovery','Understand how your body is recovering',
  `<div class="card hero"><small>RECOVERY SCORE</small><div class="val" style="color:var(--g)"><span data-k="rec"></span>%</div>${bar('Recovery','rec')}</div><h2>Body metrics</h2>`+grid(hrv,rhr)+
- `<h2>Rest</h2>${tile('rest','REST DURATION','rest','hours')}<h2>Stress check-in</h2><div class="card"><div class="row"><span>How stressed do you feel?</span><span style="color:var(--g)"><span id="sv">5</span>/10</span></div><input id="slider" type="range" min="0" max="10" value="5"><div class="row dim"><span>Relaxed</span><span>Very stressed</span></div><button class="go" id="saveStress">Save stress check-in</button></div>`)+
+ `<h2>Rest</h2>${tile('rest','REST DURATION','rest','hours')}<h2>Physiological stress</h2><div class="card"><div class="row"><span>Stress score</span><b data-k="stress">--</b></div><p class="dim">Measured stress appears only when a connected sensor or imported WHOOP/NOOP record supplies a physiological stress score. No self-reported poll or estimated score is used.</p></div>`)+
 page('Strain','Your daily activity and energy',
  `<div class="card hero">${icon('Strain','o')}${v('strain','')}<small>DAILY STRAIN / 21</small>${bar('Daily strain','strain','o')}</div><h2>Energy expenditure</h2>${tile('kcal','CALORIES BURNED','kcal','kcal','o')}<h2>Activity</h2>`+grid(steps,tile('rest','REST','rest','hours')))+
 page('Profile','Your account and app settings',
@@ -78,9 +78,6 @@ function show(name){
 }
 document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Strain','Profile'].map(n=>`<button data-t="${n}">${icon(n,'none').replace('var(--none)','inherit')}${n}</button>`).join('');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
-$('slider').value=$('sv').textContent=load('stress',5);
-$('slider').oninput=e=>$('sv').textContent=e.target.value;
-$('saveStress').onclick=()=>{save('stress',+$('slider').value);data.stress=$('slider').value+'/10';update();$('saveStress').textContent='Saved'};
 
 function totals(){
  // Heart-rate samples alone are not sufficient to calculate WHOOP strain or resting HR.
@@ -187,6 +184,7 @@ function dateValue(v){
 function mapRows(headers,rows,file){
  const dateI=findCol(headers,['date','cycle start time','cycle start','cycle date','start date','sleep start time','start','day']);
  const recI=findCol(headers,['recovery_score_pct','recovery score %','recovery score','recovery %','recovery']);
+ const stressI=findCol(headers,['stress_score','stress score','stress level','physiological stress score','stress']);
  const strainI=findCol(headers,['strain_score','day strain','strain score','strain']);
  const hrvI=findCol(headers,['hrv_ms','hrv rmssd (ms)','hrv rmssd','heart rate variability (ms)','average hrv','hrv','rmssd']);
  const rhrI=findCol(headers,['resting_heart_rate_bpm','resting heart rate (bpm)','resting heart rate','resting hr','rhr']);
@@ -209,11 +207,11 @@ function mapRows(headers,rows,file){
   const date=dateValue(row[dateI]);if(!date)continue;
   const get=i=>i<0?null:number(row[i]);
   let sleep=get(sleepI);if(sleep!=null&&sleep>30)sleep=+(sleep/60).toFixed(2);
-  const rec=get(recI),strain=get(strainI),hrv=get(hrvI),rhr=get(rhrI),cal=get(calI),steps=get(stepsI),score=get(sleepScoreI);
+  const rec=get(recI),stress=get(stressI),strain=get(strainI),hrv=get(hrvI),rhr=get(rhrI),cal=get(calI),steps=get(stepsI),score=get(sleepScoreI);
   const awake=get(awakeI),light=get(lightI),deep=get(deepI),rem=get(remI);
   const sleepStart=sleepStartI<0?null:(row[sleepStartI]||null),wakeTime=wakeI<0?null:(row[wakeI]||null);
-  if([rec,strain,hrv,rhr,sleep,cal,steps,score,awake,light,deep,rem].every(x=>x==null)&&!sleepStart&&!wakeTime)continue;
-  out.push({date,recovery:rec,strain,hrv,rhr,sleepHours:sleep,sleepScore:score,awakeMinutes:awake,lightMinutes:light,deepMinutes:deep,remMinutes:rem,sleepStart,wakeTime,calories:cal,steps,spo2:get(spo2I),respiratoryRate:get(respI),skinTempDeviation:get(tempI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
+  if([rec,stress,strain,hrv,rhr,sleep,cal,steps,score,awake,light,deep,rem].every(x=>x==null)&&!sleepStart&&!wakeTime)continue;
+  out.push({date,recovery:rec,stressScore:stress,strain,hrv,rhr,sleepHours:sleep,sleepScore:score,awakeMinutes:awake,lightMinutes:light,deepMinutes:deep,remMinutes:rem,sleepStart,wakeTime,calories:cal,steps,spo2:get(spo2I),respiratoryRate:get(respI),skinTempDeviation:get(tempI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
  }
  return out;
 }
@@ -227,10 +225,10 @@ function rebuildNormalizedHistory(){
 function applyImportedHistory(){
  const rows=rebuildNormalizedHistory();if(!rows.length)return;
  const byDate={};
- for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','strain','hrv','rhr','sleepHours','sleepScore','awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime','calories','steps','spo2','respiratoryRate','skinTempDeviation'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
+ for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','stressScore','strain','hrv','rhr','sleepHours','sleepScore','awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime','calories','steps','spo2','respiratoryRate','skinTempDeviation'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
  const sorted=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
  const latest=k=>{for(let i=sorted.length-1;i>=0;i--)if(typeof sorted[i][k]==='number')return sorted[i][k];return null};
- const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',rest:'sleepHours',score:'sleepScore',kcal:'calories',steps:'steps',spo2:'spo2',resp:'respiratoryRate',skinTemp:'skinTempDeviation'};
+ const fields={rec:'recovery',stress:'stressScore',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',rest:'sleepHours',score:'sleepScore',kcal:'calories',steps:'steps',spo2:'spo2',resp:'respiratoryRate',skinTemp:'skinTempDeviation'};
  let used=0;for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=Math.round(n*10)/10;used++;}}
  const latestDate=sorted[sorted.length-1]?.date;if(latestDate)data.importedDate=latestDate;
  if(used){data.tag='IMPORTED DATA';save('wk_dashboard_imported_v1',data);update();}
@@ -375,7 +373,7 @@ function msg(node,text){node.textContent=text;}
 function setNoData(){data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};update();}
 function showCloudRows(rows){
  setNoData();
- const keys={recovery:'rec',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
+ const keys={recovery:'rec',stressScore:'stress',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
  const ordered=rows.slice().sort((a,b)=>String(a.recorded_at||'').localeCompare(String(b.recorded_at||'')));
  const latest={};
  for(const row of ordered){
