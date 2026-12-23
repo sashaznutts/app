@@ -83,7 +83,7 @@ function show(name){
 }
 document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Stress','Strain','Profile'].map(n=>`<button data-t="${n}">${icon(n,'none').replace('var(--none)','inherit')}${n}</button>`).join('');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
-let academyStaff=[];
+window.academyStaff=[];
 let currentAcademyInviteUrl='';
 async function loadAcademyAdmin(){
  const nav=document.querySelector('nav');
@@ -92,7 +92,7 @@ async function loadAcademyAdmin(){
  if(error){console.error('Academy membership lookup:',error);return}
  const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
  if(!staff.length)return;
- academyStaff=staff;
+ window.academyStaff=staff;
  const m=staff[0];
  const b=document.createElement('button');b.dataset.t='Academy';b.textContent='Academy';nav.appendChild(b);b.onclick=()=>{show('Academy');renderAcademyMembers(staff)};
  document.getElementById('academyName').textContent=m.academies?.name||'Your academy';
@@ -120,10 +120,10 @@ document.getElementById('createAcademyInvite').onclick=async()=>{
  const button=document.getElementById('createAcademyInvite');
  const result=document.getElementById('academyInviteResult');
  const copy=document.getElementById('copyAcademyInvite');
- if(!academyStaff.length){result.textContent='No academy admin permission found.';return}
+ if(!window.academyStaff?.length){result.textContent='Your admin access has not loaded. Refresh the app and try again.';return}
  button.disabled=true;button.textContent='Creating link…';copy.style.display='none';
  try{
-  const {data,error}=await window.supabase.rpc('create_academy_invite',{p_academy_id:academyStaff[0].academy_id,p_expires_days:14});
+  const {data,error}=await window.supabase.rpc('create_academy_invite',{p_academy_id:window.academyStaff[0].academy_id,p_expires_days:14});
   if(error)throw error;
   currentAcademyInviteUrl=location.origin+location.pathname+'?academy_invite='+encodeURIComponent(data);
   result.textContent='Link ready. It expires in 14 days and can be used by up to 100 people.';
