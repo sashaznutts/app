@@ -1,0 +1,25 @@
+name: WHOOP-KILLER
+options:
+  bundleIdPrefix: com.sashaznutts
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  WHOOP-KILLER:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - project.yml
+          - Info.plist
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sashaznutts.whoopkiller
+        PRODUCT_NAME: WHOOP-KILLER
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: NO
