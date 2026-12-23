@@ -549,7 +549,7 @@ async function loadCloudData(userId){
   const {data:academyName,error:inviteError}=await supabase.rpc('accept_academy_invite',{p_token:inviteToken});
   if(inviteError){alert('Academy invitation: '+inviteError.message)}
   else{alert('You joined '+academyName+'. Welcome to the academy!')}
-  const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('academy_invite');history.replaceState({},'',cleanUrl.pathname+cleanUrl.hash);
+  const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('academy_invite');window.history.replaceState({},'',cleanUrl.pathname+cleanUrl.hash);
   await loadAcademyAdmin();
  }
  el('accountName').textContent=account.name||'Account connected';
