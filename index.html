@@ -358,7 +358,7 @@ function gate(step){
  gateEl.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';
  document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));el(step).classList.add('on');
 }
-function enter(){gateEl.classList.remove('on');document.querySelector('main').style.display='';document.querySelector('nav').style.display='';}
+function enter(){gateEl.classList.remove('on');gateEl.style.setProperty('display','none','important');document.querySelector('main').style.setProperty('display','block','important');document.querySelector('nav').style.setProperty('display','flex','important');}
 function msg(node,text){node.textContent=text;}
 function setNoData(){data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};update();}
 function showCloudRows(rows){
