@@ -398,11 +398,36 @@ el('createProfile').onsubmit=async e=>{
  activeUserId=auth.user.id;await loadCloudData(activeUserId);enter();button.disabled=false;button.textContent='Create account';
 };
 el('signinForm').onsubmit=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim(),password=String(f.get('password')||''),button=e.currentTarget.querySelector('button[type=submit]');
- button.disabled=true;button.textContent='Signing in…';const {data:auth,error}=await supabase.auth.signInWithPassword({email,password});
- if(error){msg(el('signinError'),error.message);button.disabled=false;button.textContent='Sign in';return}
- activeUserId=auth.user.id;await loadCloudData(activeUserId);refreshImportControls();enter();button.disabled=false;button.textContent='Sign in';
+ e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),button=e.currentTarget.querySelector('button[type=submit]');
+ button.disabled=true;button.textContent='Signing in…';msg(el('signinError'),'');
+ try{
+  const {data:auth,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!auth?.user)throw new Error('Supabase did not return a signed-in user.');
+  activeUserId=auth.user.id;
+  await loadCloudData(activeUserId);
+  refreshImportControls();
+  enter();
+ }catch(error){
+  console.error('WHOOP-KILLER sign-in error:',error);
+  msg(el('signinError'),error?.message||'Sign-in failed. Please try again.');
+ }finally{
+  button.disabled=false;button.textContent='Sign in';
+ }
 };
+// Restore an existing Supabase session after refresh or returning to the app.
+(async()=>{
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(session?.user){
+   activeUserId=session.user.id;
+   await loadCloudData(activeUserId);
+   refreshImportControls();
+   enter();
+  }
+ }catch(error){console.error('Session restore failed:',error);msg(el('signinError'),'Your saved session could not be restored. Please sign in again.');}
+})();
 el('connectAccount').onclick=()=>gate('signinStep');
 el('disconnectAccount').onclick=async()=>{await supabase.auth.signOut();activeUserId=null;account=null;setNoData();el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Signed out';gate('signinStep')};
 el('editAccount').onclick=async()=>{
