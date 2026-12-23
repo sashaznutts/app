@@ -862,5 +862,25 @@ el('noWhoopData').onclick=()=>{el('importStatus').textContent='No past WHOOP dat
 
 setNoData();window.activeUserId=null;account=null;el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Secure cloud account';gate('profileStep');
 </script>
+<script>
+/* Reliable password visibility controls for all account forms. */
+document.addEventListener('click', function(event) {
+  const button = event.target.closest('#toggleSignupPassword, #toggleSigninPassword, #toggleDeletePassword');
+  if (!button) return;
+  event.preventDefault();
+  const targets = {
+    toggleSignupPassword: 'signupPassword',
+    toggleSigninPassword: 'signinPassword',
+    toggleDeletePassword: 'deletePassword'
+  };
+  const input = document.getElementById(targets[button.id]);
+  if (!input) return;
+  const showing = input.type === 'password';
+  input.type = showing ? 'text' : 'password';
+  button.textContent = showing ? 'Hide' : 'Show';
+  button.setAttribute('aria-pressed', showing ? 'true' : 'false');
+  input.focus();
+});
+</script>
 </body>
 </html>
