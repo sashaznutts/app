@@ -99,6 +99,7 @@ async function loadAcademyAdmin(userId){
  const b=document.createElement('button');b.dataset.t='Academy';b.textContent='Academy';nav.appendChild(b);b.onclick=()=>{show('Academy');renderAcademyMembers(staff)};
  document.getElementById('academyName').textContent=m.academies?.name||'Your academy';
 }
+window.loadAcademyAdmin = loadAcademyAdmin;
 async function renderAcademyMembers(staff){
  const host=document.getElementById('academyMembers');
  host.innerHTML='<p class="dim">Loading members…</p>';
@@ -661,7 +662,7 @@ async function loadCloudData(userId){
   profile=created;
  }
  window.account={name:profile.full_name||'',email:user?.email||''};
- await loadAcademyAdmin(userId);
+ await window.loadAcademyAdmin(userId);
  el('accountName').textContent=window.account.name||'Account connected';
  el('accountEmail').textContent=window.account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
