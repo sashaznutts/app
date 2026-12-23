@@ -111,9 +111,35 @@ async function renderAcademyMembers(staff){
  const draw=()=>{
   const q=(el('academySearch').value||'').trim().toLowerCase();
   const shown=rows.filter(p=>(p.full_name||'').toLowerCase().includes(q));
-  host.innerHTML=shown.length?shown.map(p=>'<div class="row" style="align-items:center;border-top:1px solid #292f2a;padding:12px 0"><span><b>'+escapeAcademyText(p.full_name||'Unnamed member')+'</b><br><small>'+escapeAcademyText([p.region,p.country].filter(Boolean).join(', ')||'Location not provided')+'</small></span><span style="color:var(--g)">'+escapeAcademyText(p.role)+'</span></div>').join(''):'<p class="dim">No matching members.</p>';
+  host.innerHTML=shown.length?shown.map(p=>'<button type="button" class="row" data-athlete-id="'+escapeAcademyText(p.id)+'" style="width:100%;text-align:left;align-items:center;border:0;border-top:1px solid #292f2a;padding:14px 0;background:transparent;color:inherit;font:inherit;cursor:pointer"><span><b>'+escapeAcademyText(p.full_name||'Unnamed member')+'</b><br><small>'+escapeAcademyText([p.region,p.country].filter(Boolean).join(', ')||'Location not provided')+'</small></span><span style="color:var(--g)">'+escapeAcademyText(p.role)+'　›</span></button>').join(''):'<p class="dim">No matching members.</p>';
  };
+ host.onclick=e=>{const button=e.target.closest('[data-athlete-id]');if(button)renderAcademyAthlete(button.dataset.athleteId,staff)};
  el('academySearch').oninput=draw;draw();
+}
+async function renderAcademyAthlete(userId,staff){
+ const host=document.getElementById('academyMembers');
+ host.innerHTML='<p class="dim">Loading athlete data…</p>';
+ // The database RLS policies only return profile and health records for users
+ // who share an academy with the signed-in coach/admin.
+ const [{data:profile,error:profileError},{data:records,error:recordsError}]=await Promise.all([
+  window.supabase.from('profiles').select('full_name,age,weight_kg,height_cm,country,region,created_at').eq('id',userId).maybeSingle(),
+  window.supabase.from('health_records').select('recorded_at,source,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:false}).limit(2000)
+ ]);
+ if(profileError||recordsError){
+  host.innerHTML='<button class="go" id="academyBack" type="button">← Back to members</button><p class="dim">Could not load athlete data: '+escapeAcademyText(profileError?.message||recordsError?.message||'Unknown error')+'</p>';
+  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);return;
+ }
+ if(!profile){
+  host.innerHTML='<button class="go" id="academyBack" type="button">← Back to members</button><p class="dim">Athlete profile not found.</p>';
+  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);return;
+ }
+ const field=(label,value)=>'<div style="padding:9px 0;border-bottom:1px solid #292f2a"><small class="dim">'+label+'</small><div>'+escapeAcademyText(value??'Not provided')+'</div></div>';
+ const recordHtml=(records||[]).map(r=>{
+  const payload=r.payload&&typeof r.payload==='object'?r.payload:{};
+  return '<div class="card" style="margin:10px 0"><b>'+escapeAcademyText(new Date(r.recorded_at).toLocaleString())+'</b><p class="dim" style="margin:4px 0 10px">'+escapeAcademyText([r.source||'Unknown source',r.record_type||'Record'].join(' · '))+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 inherit;color:#d9ded9;margin:0">'+escapeAcademyText(JSON.stringify(payload,null,2))+'</pre></div>';
+ }).join('');
+ host.innerHTML='<button class="go" id="academyBack" type="button" style="background:#252b26;color:#fff">← Back to members</button><div class="card"><h2 style="margin-top:0">'+escapeAcademyText(profile.full_name||'Athlete')+'</h2>'+field('AGE',profile.age??'Not provided')+field('WEIGHT',profile.weight_kg==null?'Not provided':profile.weight_kg+' kg')+field('HEIGHT',profile.height_cm==null?'Not provided':profile.height_cm+' cm')+field('LOCATION',[profile.region,profile.country].filter(Boolean).join(', ')||'Not provided')+'</div><h2>HEALTH & PERFORMANCE HISTORY</h2><p class="dim">'+(records||[]).length+' stored records · newest first</p>'+(recordHtml||'<div class="card"><p class="dim">This athlete has not uploaded any health or performance records yet.</p></div>');
+ document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);
 }
 function escapeAcademyText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById('createAcademyInvite').onclick=async()=>{
