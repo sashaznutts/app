@@ -326,5 +326,104 @@ $('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarge
 $('startConnect').onclick=()=>{finishSetup();$('connect').click()};$('skipConnect').onclick=finishSetup;
 
 </script>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase = createClient('https://xmjclgvpvmaswicclfcp.supabase.co','sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17');
+const el=id=>document.getElementById(id);
+const gateEl=el('onboarding');
+function gate(step){
+ gateEl.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';
+ document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));el(step).classList.add('on');
+}
+function enter(){gateEl.classList.remove('on');document.querySelector('main').style.display='';document.querySelector('nav').style.display='';}
+function msg(node,text){node.textContent=text;}
+function setNoData(){data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};update();}
+function showCloudRows(rows){
+ setNoData();
+ const keys={recovery:'rec',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
+ const ordered=rows.slice().sort((a,b)=>String(a.recorded_at||'').localeCompare(String(b.recorded_at||'')));
+ const latest={};
+ for(const row of ordered){const p=row.payload||{};for(const [src,dst] of Object.entries(keys))if(typeof p[src]==='number'&&Number.isFinite(p[src]))latest[dst]=p[src];}
+ for(const [k,n] of Object.entries(latest))data[k]=Math.round(n*10)/10;
+ if(Object.keys(latest).length)data.tag='IMPORTED DATA';
+ update();
+}
+async function loadCloudData(userId){
+ const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:true}).limit(10000);
+ if(error){console.error(error);return}
+ showCloudRows(rows||[]);
+ const {data:profile}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
+ account=profile?{name:profile.full_name,email:(await supabase.auth.getUser()).data.user?.email}:null;
+ el('accountName').textContent=account?.name||'Account connected';
+ el('accountEmail').textContent=account?.email||'';
+ el('accountStatus').textContent='Secure cloud account · data sync enabled';
+ el('connectAccount').textContent='Account connected';
+}
+function profileFormValues(){const f=new FormData(el('createProfile'));return {full_name:String(f.get('name')||'').trim(),age:Number(f.get('age')),weight_kg:Number(f.get('weight')),height_cm:Number(f.get('height')),country:String(f.get('country')||'').trim(),region:String(f.get('location')||'').trim()};}
+el('showSignin').onclick=()=>gate('signinStep');
+el('backSignup').onclick=()=>gate('profileStep');
+el('createProfile').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||'');
+ const p=profileFormValues();const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;button.textContent='Creating account…';
+ const {data:auth,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:p.full_name}}});
+ if(error){alert(error.message);button.disabled=false;button.textContent='Create account';return}
+ if(!auth.user){alert('Could not create account. Please try again.');button.disabled=false;button.textContent='Create account';return}
+ if(!auth.session){alert('Account created. Check your email to confirm it, then sign in.');gate('signinStep');button.disabled=false;button.textContent='Create account';return}
+ const {error:pe}=await supabase.from('profiles').upsert({id:auth.user.id,...p});
+ if(pe){alert('Account created, but profile could not be saved: '+pe.message);button.disabled=false;button.textContent='Create account';return}
+ activeUserId=auth.user.id;await loadCloudData(activeUserId);enter();button.disabled=false;button.textContent='Create account';
+};
+el('signinForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim(),password=String(f.get('password')||''),button=e.currentTarget.querySelector('button[type=submit]');
+ button.disabled=true;button.textContent='Signing in…';const {data:auth,error}=await supabase.auth.signInWithPassword({email,password});
+ if(error){msg(el('signinError'),error.message);button.disabled=false;button.textContent='Sign in';return}
+ activeUserId=auth.user.id;await loadCloudData(activeUserId);refreshImportControls();enter();button.disabled=false;button.textContent='Sign in';
+};
+el('connectAccount').onclick=()=>gate('signinStep');
+el('disconnectAccount').onclick=async()=>{await supabase.auth.signOut();activeUserId=null;account=null;setNoData();el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Signed out';gate('signinStep')};
+el('editAccount').onclick=async()=>{
+ if(!activeUserId)return gate('signinStep');
+ const {data:p}=await supabase.from('profiles').select('*').eq('id',activeUserId).maybeSingle();
+ if(!p)return alert('Profile not found.');
+ const f=el('createProfile');f.elements.name.value=p.full_name||'';f.elements.age.value=p.age||'';f.elements.weight.value=p.weight_kg||'';f.elements.height.value=p.height_cm||'';f.elements.country.value=p.country||'';f.elements.location.value=p.region||'';
+ f.elements.email.value=(await supabase.auth.getUser()).data.user?.email||'';f.elements.email.readOnly=true;f.elements.password.required=false;f.elements.password.value='';f.elements.password.placeholder='Password not changed here';el('createProfile').onsubmit=async ev=>{ev.preventDefault();const p2=profileFormValues();const {error}=await supabase.from('profiles').update(p2).eq('id',activeUserId);if(error)return alert(error.message);await loadCloudData(activeUserId);enter();};
+ gate('profileStep');
+};
+let deleteEmail='',deletePassword='';
+el('deleteAccount').onclick=()=>{el('deleteForm').reset();el('deleteError').textContent='';gate('deleteStep')};
+el('deleteForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);deleteEmail=String(f.get('email')).trim();deletePassword=String(f.get('password')||'');
+ const {error}=await supabase.auth.signInWithPassword({email:deleteEmail,password:deletePassword});
+ if(error){msg(el('deleteError'),'Email or password is incorrect. Nothing has been deleted.');return}
+ gate('confirmDeleteStep');
+};
+el('confirmDelete').onclick=async()=>{
+ const {data:auth}=await supabase.auth.getUser();if(!auth.user)return gate('signinStep');
+ const {error}=await supabase.functions.invoke('delete-own-account',{method:'POST'});
+ if(error){alert('Account deletion failed: '+error.message);return}
+ await supabase.auth.signOut();activeUserId=null;account=null;setNoData();alert('Your cloud account and its stored WHOOP-KILLER data have been deleted.');gate('profileStep');
+};
+el('cancelDelete').onclick=()=>gate('signinStep');el('cancelConfirmDelete').onclick=()=>gate('signinStep');
+el('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type=submit]'),status=el('supportStatus');button.disabled=true;status.textContent='Sending…';try{const payload={name:account?.name||'WHOOP-KILLER user',email:el('supportEmail').value.trim(),message:el('supportMessage').value.trim(),_subject:'WHOOP-KILLER support request'};const response=await fetch('https://formsubmit.co/ajax/sasha.whoopkiller@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||result.success===false)throw Error(result.message||'Unable to send');form.reset();status.textContent='Thank you for contacting WHOOP-KILLER support. Your message has been received. Our team will reply within 48 hours.';}catch(err){status.textContent='Could not send right now. Email sasha.whoopkiller@gmail.com directly.'}finally{button.disabled=false}};
+el('whoopFiles').onchange=async e=>{
+ const files=[...(e.target.files||[])];if(!files.length)return;
+ if(!activeUserId){alert('Sign in before importing WHOOP data.');e.target.value='';return}
+ el('importStatus').textContent='Importing to your secure account…';let added=0,recognized=0;
+ for(const file of files){
+  try{const parsed=parseCSV(await file.text()),headers=parsed.shift()||[],raw=parsed.filter(r=>r.some(v=>v.trim())),rows=mapRows(headers,raw,file.name);
+   if(rows.length){const payload=rows.map(row=>({user_id:activeUserId,recorded_at:new Date(row.date+'T12:00:00Z').toISOString(),source:'whoop_csv',record_type:'daily',payload:row}));
+    const {error}=await supabase.from('health_records').insert(payload);if(error)throw error;added++;recognized+=rows.length;
+   }
+  }catch(err){console.error(err);alert('Could not import '+file.name+': '+err.message)}
+ }
+ const {data:rows}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true}).limit(10000);
+ showCloudRows(rows||[]);el('importStatus').textContent=added?added+' CSV file(s) imported to your secure account · '+recognized+' dated records.':'No dated WHOOP metric records were found in the selected files.';el('historySummary').hidden=false;el('historySummary').textContent='Your imported records are stored in your private cloud account and sync when you sign in on another device.';e.target.value='';
+};
+el('removeWhoopData').onclick=async()=>{if(!activeUserId)return alert('Sign in first.');if(!confirm('Permanently remove all imported WHOOP records from your cloud account?'))return;const {error}=await supabase.from('health_records').delete().eq('user_id',activeUserId).eq('source','whoop_csv');if(error)return alert(error.message);setNoData();el('importStatus').textContent='Imported WHOOP records removed from your cloud account.'};
+el('noWhoopData').onclick=()=>{el('importStatus').textContent='No past WHOOP data added. You can import a CSV later.';};
+el('exportWhoop').onclick=async()=>{if(!activeUserId)return alert('Sign in first.');const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true});if(error)return alert(error.message);const blob=new Blob([JSON.stringify({format:'whoop-killer-cloud-history-v1',records:rows},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-history.json';a.click();URL.revokeObjectURL(url)};
+setNoData();activeUserId=null;account=null;el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Secure cloud account';gate('signinStep');
+</script>
 </body>
 </html>
