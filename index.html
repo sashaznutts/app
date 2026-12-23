@@ -63,7 +63,7 @@ page('Profile','Your account and app settings',
 
 
 document.querySelector('main').insertAdjacentHTML('beforeend',page('Academy','Academy management · members and performance',
- `<div class="card hero"><small>ACADEMY OVERVIEW</small><div class="val" id="academyMemberCount">--</div><small>MEMBERS</small><p class="dim" id="academyName">Loading academy…</p></div><div class="card"><div class="top">MEMBER DIRECTORY</div><input id="academySearch" type="search" placeholder="Search athletes…" style="box-sizing:border-box;width:100%;margin:12px 0;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><div id="academyMembers"><p class="dim">Only accounts in your academy will appear here.</p></div></div><p class="dim" style="font-size:12px">Member health information is visible only to authorised academy staff. This page does not grant access to accounts outside your academy.</p>`));
+ `<div class="card hero"><small>ACADEMY OVERVIEW</small><div class="val" id="academyMemberCount">--</div><small>MEMBERS</small><p class="dim" id="academyName">Loading academy…</p></div><div class="card"><div class="top">INVITE ATHLETES</div><p class="dim">Create a private invitation link and send it to your academy members.</p><button class="go" id="createAcademyInvite" type="button">Create invitation link</button><div id="academyInviteResult" class="dim" style="margin-top:12px;overflow-wrap:anywhere" aria-live="polite"></div><button class="go" id="copyAcademyInvite" type="button" style="display:none;background:#252b26;color:#fff">Copy invitation link</button></div><div class="card"><div class="top">MEMBER DIRECTORY</div><input id="academySearch" type="search" placeholder="Search athletes…" style="box-sizing:border-box;width:100%;margin:12px 0;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><div id="academyMembers"><p class="dim">Only accounts in your academy will appear here.</p></div></div><p class="dim" style="font-size:12px">Member health information is visible only to authorised academy staff. This page does not grant access to accounts outside your academy.</p>`));
 const $=id=>document.getElementById(id);
 let activeUserId=null;const scopedKey=k=>activeUserId?'wk_user_'+activeUserId+'_'+k:k;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(scopedKey(k)))??d}catch(e){return d}};
@@ -83,6 +83,8 @@ function show(name){
 }
 document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Stress','Strain','Profile'].map(n=>`<button data-t="${n}">${icon(n,'none').replace('var(--none)','inherit')}${n}</button>`).join('');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+let academyStaff=[];
+let currentAcademyInviteUrl='';
 async function loadAcademyAdmin(){
  const nav=document.querySelector('nav');
  const old=nav.querySelector('[data-t="Academy"]');if(old)old.remove();
@@ -90,6 +92,7 @@ async function loadAcademyAdmin(){
  if(error){console.error('Academy membership lookup:',error);return}
  const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
  if(!staff.length)return;
+ academyStaff=staff;
  const m=staff[0];
  const b=document.createElement('button');b.dataset.t='Academy';b.textContent='Academy';nav.appendChild(b);b.onclick=()=>{show('Academy');renderAcademyMembers(staff)};
  document.getElementById('academyName').textContent=m.academies?.name||'Your academy';
@@ -113,7 +116,25 @@ async function renderAcademyMembers(staff){
  el('academySearch').oninput=draw;draw();
 }
 function escapeAcademyText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
+document.getElementById('createAcademyInvite').onclick=async()=>{
+ const button=document.getElementById('createAcademyInvite');
+ const result=document.getElementById('academyInviteResult');
+ const copy=document.getElementById('copyAcademyInvite');
+ if(!academyStaff.length){result.textContent='No academy admin permission found.';return}
+ button.disabled=true;button.textContent='Creating link…';copy.style.display='none';
+ try{
+  const {data,error}=await window.supabase.rpc('create_academy_invite',{p_academy_id:academyStaff[0].academy_id,p_expires_days:14});
+  if(error)throw error;
+  currentAcademyInviteUrl=location.origin+location.pathname+'?academy_invite='+encodeURIComponent(data);
+  result.textContent='Link ready. It expires in 14 days and can be used by up to 100 people.';
+  copy.style.display='block';
+ }catch(e){result.textContent='Could not create link: '+(e.message||String(e))}
+ finally{button.disabled=false;button.textContent='Create invitation link'}
+};
+document.getElementById('copyAcademyInvite').onclick=async()=>{
+ try{await navigator.clipboard.writeText(currentAcademyInviteUrl);document.getElementById('academyInviteResult').textContent='Invitation link copied. Send it to your academy members.'}
+ catch(e){document.getElementById('academyInviteResult').textContent=currentAcademyInviteUrl}
+};
 
 function totals(){
  // Heart-rate samples alone are not sufficient to calculate WHOOP strain or resting HR.
@@ -523,6 +544,14 @@ async function loadCloudData(userId){
  }
  account={name:profile.full_name||'',email:user?.email||''};
  await loadAcademyAdmin();
+ const inviteToken=new URLSearchParams(location.search).get('academy_invite');
+ if(inviteToken){
+  const {data:academyName,error:inviteError}=await supabase.rpc('accept_academy_invite',{p_token:inviteToken});
+  if(inviteError){alert('Academy invitation: '+inviteError.message)}
+  else{alert('You joined '+academyName+'. Welcome to the academy!')}
+  const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('academy_invite');history.replaceState({},'',cleanUrl.pathname+cleanUrl.hash);
+  await loadAcademyAdmin();
+ }
  el('accountName').textContent=account.name||'Account connected';
  el('accountEmail').textContent=account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
