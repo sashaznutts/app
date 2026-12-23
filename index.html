@@ -647,7 +647,7 @@ el('backToSignin').onclick=()=>gate('signinStep');
 el('requestPasswordReset').onsubmit=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')||'').trim().toLowerCase(),button=e.currentTarget.querySelector('button[type=submit]');
  button.disabled=true;button.textContent='Sending…';msg(el('recoveryRequestStatus'),'');
- try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://sashaznutts.github.io/app/?password-reset=1'});if(error)throw error;
+ try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://sashaznutts.github.io/app/'});if(error)throw error;
   msg(el('recoveryRequestStatus'),'If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder.');
  }catch(err){msg(el('recoveryRequestStatus'),'Could not send reset email: '+(err.message||'Please try again.'));}
  finally{button.disabled=false;button.textContent='Send reset link';}
