@@ -53,7 +53,7 @@ page('Recovery','Understand how your body is recovering',
 page('Strain','Your daily activity and energy',
  `<div class="card hero">${icon('Strain','o')}${v('strain','')}<small>DAILY STRAIN / 21</small>${bar('Daily strain','strain','o')}</div><h2>Energy expenditure</h2>${tile('kcal','CALORIES BURNED','kcal','kcal','o')}<h2>Activity</h2>`+grid(steps,tile('rest','REST','rest','hours')))+
 page('Profile','Your account and app settings',
- `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>WHOOP DATA</h2><div class="card" style="border:1px solid var(--g);padding:16px"><p class="dim" id="importStatus" style="margin:0 0 10px">No WHOOP data added yet.</p><input id="whoopFiles" type="file" accept=".csv,text/csv" multiple hidden><div style="display:flex;gap:9px"><button class="go" id="addWhoopData" type="button" style="flex:1;margin:0">＋ Add data</button><button class="go" id="removeWhoopData" type="button" style="flex:1;margin:0;background:#292e2a;color:#fff">Remove data</button></div><button class="go" id="noWhoopData" type="button" style="margin-top:9px;background:#202521;color:#a0a5a1">I don’t have past data</button><div id="historySummary" hidden></div></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Your account</h2><div class="card"><b id="accountName">Profile not loaded</b><p class="dim" id="accountEmail"></p><p class="dim" id="accountStatus">Profile saved on this device</p><button class="go" id="connectAccount" type="button">Connect your account</button><button class="go" id="editAccount" type="button" style="background:#252b26;color:#fff">Edit account details</button><button class="go" id="disconnectAccount" type="button" style="background:#402126;color:#fff">Log out</button><button class="go" id="deleteAccount" type="button" style="background:#402126;color:#fff">Delete account permanently</button></div><h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>Help center</h2><div class="card"><b>Chat with support</b><p class="dim">Send a message to the WHOOP-KILLER support team. Send your message directly to the WHOOP-KILLER support team without leaving the app.</p><form id="supportForm"><label style="display:block;color:#a0a5a1;margin:10px 0 5px">Your email</label><input id="supportEmail" type="email" required placeholder="you@example.com" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><label style="display:block;color:#a0a5a1;margin:12px 0 5px">How can we help?</label><textarea id="supportMessage" required rows="5" placeholder="Write your message here…" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit;resize:vertical"></textarea><button class="go" type="submit">Send message</button><p id="supportStatus" class="dim" role="status" aria-live="polite"></p></form><p class="dim" style="font-size:12px">Or email <a href="mailto:sasha.whoopkiller@gmail.com" style="color:var(--g)">sasha.whoopkiller@gmail.com</a> directly.</p></div><div class="card"><p class="dim">Accounts and imported data are currently stored only in this browser on this device. They do not sync across devices.</p></div>`);
+ `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>WHOOP DATA</h2><div class="card" style="border:1px solid var(--g);padding:16px"><p class="dim" id="importStatus" style="margin:0 0 10px">No WHOOP data added yet.</p><input id="whoopFiles" type="file" accept=".csv,.zip,text/csv,application/zip" multiple hidden><div style="display:flex;gap:9px"><button class="go" id="addWhoopData" type="button" style="flex:1;margin:0">＋ Add data</button><button class="go" id="removeWhoopData" type="button" style="flex:1;margin:0;background:#292e2a;color:#fff">Remove data</button></div><button class="go" id="noWhoopData" type="button" style="margin-top:9px;background:#202521;color:#a0a5a1">I don’t have past data</button><div id="historySummary" hidden></div></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Your account</h2><div class="card"><b id="accountName">Profile not loaded</b><p class="dim" id="accountEmail"></p><p class="dim" id="accountStatus">Profile saved on this device</p><button class="go" id="connectAccount" type="button">Connect your account</button><button class="go" id="editAccount" type="button" style="background:#252b26;color:#fff">Edit account details</button><button class="go" id="disconnectAccount" type="button" style="background:#402126;color:#fff">Log out</button><button class="go" id="deleteAccount" type="button" style="background:#402126;color:#fff">Delete account permanently</button></div><h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>Help center</h2><div class="card"><b>Chat with support</b><p class="dim">Send a message to the WHOOP-KILLER support team. Send your message directly to the WHOOP-KILLER support team without leaving the app.</p><form id="supportForm"><label style="display:block;color:#a0a5a1;margin:10px 0 5px">Your email</label><input id="supportEmail" type="email" required placeholder="you@example.com" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><label style="display:block;color:#a0a5a1;margin:12px 0 5px">How can we help?</label><textarea id="supportMessage" required rows="5" placeholder="Write your message here…" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit;resize:vertical"></textarea><button class="go" type="submit">Send message</button><p id="supportStatus" class="dim" role="status" aria-live="polite"></p></form><p class="dim" style="font-size:12px">Or email <a href="mailto:sasha.whoopkiller@gmail.com" style="color:var(--g)">sasha.whoopkiller@gmail.com</a> directly.</p></div><div class="card"><p class="dim">Accounts and imported data are currently stored only in this browser on this device. They do not sync across devices.</p></div>`);
 
 const $=id=>document.getElementById(id);
 let activeUserId=null;const scopedKey=k=>activeUserId?'wk_user_'+activeUserId+'_'+k:k;
@@ -351,6 +351,7 @@ $('startConnect').onclick=()=>{finishSetup();$('connect').click()};$('skipConnec
 </script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import JSZip from 'https://esm.sh/jszip@3.10.1';
 const supabase = createClient('https://xmjclgvpvmaswicclfcp.supabase.co','sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17');
 const el=id=>document.getElementById(id);
 const gateEl=el('onboarding');
@@ -431,16 +432,45 @@ el('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarg
 el('whoopFiles').onchange=async e=>{
  const files=[...(e.target.files||[])];if(!files.length)return;
  if(!activeUserId){alert('Sign in before importing WHOOP data.');e.target.value='';return}
- el('importStatus').textContent='Importing to your secure account…';let added=0,recognized=0;
+ el('importStatus').textContent='Reading WHOOP / NOOP export…';let recognized=0,uploaded=0,failed=[];
  for(const file of files){
-  try{const parsed=parseCSV(await file.text()),headers=parsed.shift()||[],raw=parsed.filter(r=>r.some(v=>v.trim())),rows=mapRows(headers,raw,file.name);
-   if(rows.length){const payload=rows.map(row=>({user_id:activeUserId,recorded_at:new Date(row.date+'T12:00:00Z').toISOString(),source:'whoop_csv',record_type:'daily',payload:row}));
-    const {error}=await supabase.from('health_records').insert(payload);if(error)throw error;added++;recognized+=rows.length;
+  try{
+   const csvFiles=[];
+   if(/\\.zip$/i.test(file.name)||file.type==='application/zip'){
+    const archive=await JSZip.loadAsync(file);
+    for(const [path,entry] of Object.entries(archive.files)){
+     if(entry.dir||!path.toLowerCase().endsWith('.csv'))continue;
+     csvFiles.push({name:path.split('/').pop(),text:await entry.async('text')});
+    }
+   }else if(/\\.csv$/i.test(file.name)||file.type==='text/csv'){
+    csvFiles.push({name:file.name,text:await file.text()});
+   }else{
+    throw new Error('Choose a WHOOP CSV file or a NOOP ZIP export.');
    }
-  }catch(err){console.error(err);alert('Could not import '+file.name+': '+err.message)}
+   if(!csvFiles.length)throw new Error('No CSV files were found inside this export.');
+   const payload=[];
+   for(const csv of csvFiles){
+    const parsed=parseCSV(csv.text.replace(/^\\uFEFF/,'')),headers=parsed.shift()||[],raw=parsed.filter(r=>r.some(v=>v.trim())),rows=mapRows(headers,raw,csv.name);
+    recognized+=rows.length;
+    for(const row of rows){
+     payload.push({user_id:activeUserId,recorded_at:new Date(row.date+'T12:00:00Z').toISOString(),source:/noop/i.test(file.name)?'noop_export':'whoop_csv',record_type:'daily',payload:row});
+    }
+   }
+   if(payload.length){
+    const {error}=await supabase.from('health_records').insert(payload);
+    if(error)throw error;
+    uploaded+=payload.length;
+   }
+  }catch(err){console.error(err);failed.push(file.name+': '+err.message)}
  }
- const {data:rows}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true}).limit(10000);
- showCloudRows(rows||[]);el('importStatus').textContent=added?added+' CSV file(s) imported to your secure account · '+recognized+' dated records.':'No dated WHOOP metric records were found in the selected files.';el('historySummary').hidden=false;el('historySummary').textContent='Your imported records are stored in your private cloud account and sync when you sign in on another device.';e.target.value='';
+ const {data:rows,error:loadError}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true}).limit(10000);
+ if(loadError){console.error(loadError);alert('Import finished, but cloud history could not be refreshed: '+loadError.message)}
+ else showCloudRows(rows||[]);
+ el('importStatus').textContent=uploaded?uploaded+' dated records imported from WHOOP / NOOP export(s).':'No dated metric records were found in the selected files.';
+ el('historySummary').hidden=false;
+ el('historySummary').textContent=uploaded?'Your imported records are stored in your private cloud account and sync when you sign in on another device.':'No recognized dated metrics were imported. Check that the selected export contains WHOOP physiological_cycles.csv or equivalent data.';
+ if(failed.length)alert('Some files could not be imported:\\n'+failed.join('\\n'));
+ e.target.value='';
 };
 el('removeWhoopData').onclick=async()=>{if(!activeUserId)return alert('Sign in first.');if(!confirm('Permanently remove all imported WHOOP records from your cloud account?'))return;const {error}=await supabase.from('health_records').delete().eq('user_id',activeUserId).eq('source','whoop_csv');if(error)return alert(error.message);setNoData();el('importStatus').textContent='Imported WHOOP records removed from your cloud account.'};
 el('noWhoopData').onclick=()=>{el('importStatus').textContent='No past WHOOP data added. You can import a CSV later.';};
