@@ -46,7 +46,8 @@ page('Today',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',
  `<h2>Fitness</h2>`+tile('lungs','VO₂ MAX','vo2','ml/kg/min','c'))+
 page('Sleep','Your sleep performance and rest',
  `<div class="card hero">${icon('Sleep')}${v('sleep','')}<small>HOURS OF SLEEP</small></div><h2>Sleep performance</h2>${bar('Sleep goal','score')}<br>`+
- grid(tile('steps','SLEEP SCORE','score','%'),tile('rest','REST','rest','hours'))+`<div class="card dim" style="margin-top:10px">Sleep stages are not available from the band yet.</div>`)+
+ grid(tile('steps','SLEEP SCORE','score','%'),tile('rest','REST','rest','hours'))+
+ `<h2>Sleep stages</h2><div class="card"><div class="row"><span>Awake</span><b data-k="awake">--</b></div><div class="row"><span>Light sleep</span><b data-k="light">--</b></div><div class="row"><span>Deep sleep</span><b data-k="deep">--</b></div><div class="row"><span>REM sleep</span><b data-k="rem">--</b></div><div class="row"><span>Sleep start</span><b data-k="sleepStart">--</b></div><div class="row"><span>Wake time</span><b data-k="wakeTime">--</b></div><p class="dim">Stage durations and times will appear when a connected source supplies sleep-stage records. They are not inferred from heart rate alone.</p></div>`)+
 page('Recovery','Understand how your body is recovering',
  `<div class="card hero"><small>RECOVERY SCORE</small><div class="val" style="color:var(--g)"><span data-k="rec"></span>%</div>${bar('Recovery','rec')}</div><h2>Body metrics</h2>`+grid(hrv,rhr)+
  `<h2>Rest</h2>${tile('rest','REST DURATION','rest','hours')}<h2>Stress check-in</h2><div class="card"><div class="row"><span>How stressed do you feel?</span><span style="color:var(--g)"><span id="sv">5</span>/10</span></div><input id="slider" type="range" min="0" max="10" value="5"><div class="row dim"><span>Relaxed</span><span>Very stressed</span></div><button class="go" id="saveStress">Save stress check-in</button></div>`)+
@@ -124,30 +125,10 @@ update();show('Today');
 </script>
 <script>
 let me=load('me',{age:30,kg:70,sex:'m'});
-$('Sleep').insertAdjacentHTML('beforeend',`<button class="go" id="bed"></button><p class="dim" id="bedNote">Keep the app open, screen on and phone charging all night. Sleep, recovery, calories and VO₂ max are rough estimates.</p>`);
-const label=()=>$('bed').textContent=load('bed',0)?"I'm awake":'Going to sleep';
-$('bed').onclick=()=>{
- const from=load('bed',0);
- if(!from){
-  if(!device?.gatt.connected)return $('bedNote').textContent='Connect your strap in Profile first.';
-  save('bed',Date.now());
- }else{
-  save('bed',0);
-  const m=history.filter(p=>p[0]>=from);
-  if(m.length<60)$('bedNote').textContent='Less than an hour was recorded, so there is no sleep result.';
-  else{
-   const low=Math.min(...m.map(p=>p[1])), h=m.filter(p=>p[1]<=low+12).length/60;
-   const r=m.map(p=>p[2]).filter(Boolean), hrv=r.length?avg(r):null;
-   const nights=load('nights',[]), past=nights.map(n=>n.hrv).filter(Boolean).slice(-14);
-   nights.push({t:Date.now(),sleep:h.toFixed(1),score:Math.min(100,Math.round(h/8*100)),rest:(m.length/60).toFixed(1),hrv,rec:hrv&&past.length>=3?Math.max(1,Math.min(99,Math.round(60+(hrv/avg(past)-1)*100))):'--'});
-   save('nights',nights.slice(-30));
-   if(data.tag!=='LIVE DATA'){data.tag='LIVE DATA';data.steps=data.hrv=data.rhr='--'}
-   totals();update();
-  }
- }
- label();
-};
-label();
+// Sleep is passive: no manual bedtime button. Sleep-stage and recovery values
+// are shown only when supported source data is available; heart rate alone
+// cannot reliably identify sleep stages or calculate a clinical recovery score.
+
 const baseTotals=totals;
 totals=function(){
  baseTotals();
