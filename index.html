@@ -41,7 +41,7 @@ const rhr=tile('Recovery','RESTING HR','rhr','bpm','r'), hrv=tile('hrv','HRV','h
 document.querySelector('main').innerHTML=
 page('Today',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}),
  `<div class="card"><div class="top">RECOVERY</div><div class="val" style="font-size:52px;color:var(--g)"><span data-k="rec"></span><small>%</small></div>${bar('Recovery score','rec')}</div><h2>Your metrics</h2>`+
- grid(tile('Sleep','SLEEP','sleep','hours'),tile('Strain','STRAIN','strain','/ 21','o'),tile('kcal','CALORIES','kcal','kcal','o'),rhr,hrv,steps)+
+ grid(tile('Sleep','SLEEP','sleep','hours'),tile('Strain','STRAIN','strain','/ 21','o'),tile('kcal','CALORIES','kcal','kcal','o'),rhr,hrv,steps)+`<h2>Additional WHOOP metrics</h2>`+grid(tile('lungs','SpO₂','spo2','%','c'),tile('hrv','RESPIRATORY RATE','resp','rpm'),tile('rest','SKIN TEMP. DEVIATION','skinTemp','°C'))+
  `<h2>Rest &amp; stress</h2>`+grid(tile('rest','REST','rest','hours'),tile('Profile','STRESS','stress','level','o'))+
  `<h2>Fitness</h2>`+tile('lungs','VO₂ MAX','vo2','ml/kg/min','c'))+
 page('Sleep','Your sleep performance and rest',
@@ -53,13 +53,13 @@ page('Recovery','Understand how your body is recovering',
 page('Strain','Your daily activity and energy',
  `<div class="card hero">${icon('Strain','o')}${v('strain','')}<small>DAILY STRAIN / 21</small>${bar('Daily strain','strain','o')}</div><h2>Energy expenditure</h2>${tile('kcal','CALORIES BURNED','kcal','kcal','o')}<h2>Activity</h2>`+grid(steps,tile('rest','REST','rest','hours')))+
 page('Profile','Your account and app settings',
- `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>ADD YOUR DATA</h2><div class="card" style="border:1px solid var(--g);padding:18px"><div style="font-size:23px;font-weight:850;margin-bottom:8px">＋ Add past WHOOP data</div><p class="dim">Choose the CSV files from your WHOOP data export. On iPhone, unzip the export first in Files.</p><input id="whoopFiles" type="file" accept=".csv,text/csv" multiple style="display:block;width:100%;margin:12px 0;color:#fff;font-size:13px"><p class="dim" id="importStatus">No history imported yet.</p><div id="historySummary" class="dim" style="margin-top:12px"></div><button class="go" id="exportWhoop" style="background:#252b26;color:#fff">Export imported data</button></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Your account</h2><div class="card"><b id="accountName">Profile not loaded</b><p class="dim" id="accountEmail"></p><p class="dim">Your profile and imported WHOOP history are saved in this browser on this device.</p><button class="go" id="editAccount" type="button">Edit profile details</button></div><h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>WHOOP HISTORY</h2><div class="card"><p class="dim">Your historical WHOOP data upload is available above under Add Your Data.</p></div><h2>Settings</h2><label class="card" style="display:flex;justify-content:space-between">Notifications<input type="checkbox" checked></label>`);
+ `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>ADD YOUR DATA</h2><div class="card" style="border:1px solid var(--g);padding:18px"><div style="font-size:23px;font-weight:850;margin-bottom:8px">＋ Add past WHOOP data</div><p class="dim">Choose the CSV files from your WHOOP data export. On iPhone, unzip the export first in Files.</p><input id="whoopFiles" type="file" accept=".csv,text/csv" multiple style="display:block;width:100%;margin:12px 0;color:#fff;font-size:13px"><p class="dim" id="importStatus">No history imported yet.</p><div id="historySummary" class="dim" style="margin-top:12px"></div><button class="go" id="exportWhoop" style="background:#252b26;color:#fff">Export imported data</button></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Your account</h2><div class="card"><b id="accountName">Profile not loaded</b><p class="dim" id="accountEmail"></p><p class="dim" id="accountStatus">Profile saved on this device</p><button class="go" id="connectAccount" type="button">Connect your account</button><button class="go" id="editAccount" type="button" style="background:#252b26;color:#fff">Edit account details</button><button class="go" id="disconnectAccount" type="button" style="background:#402126;color:#fff">Disconnect account</button></div><h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>WHOOP HISTORY</h2><div class="card"><p class="dim">Your historical WHOOP data upload is available above under Add Your Data.</p></div><h2>Settings</h2><label class="card" style="display:flex;justify-content:space-between">Notifications<input type="checkbox" checked></label>`);
 
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-let data={tag:'DEMO DATA',rec:78,sleep:7.7,strain:12.4,kcal:2140,rhr:52,hrv:68,steps:8420,rest:8.5,score:87,vo2:'--',stress:load('stress',5)+'/10'};const savedImported=load('wk_dashboard_imported_v1',null);if(savedImported)data={...data,...savedImported};
+let data={tag:'DEMO DATA',rec:78,sleep:7.7,strain:12.4,kcal:2140,rhr:52,hrv:68,steps:8420,rest:8.5,score:87,spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:load('stress',5)+'/10'};const savedImported=load('wk_dashboard_imported_v1',null);if(savedImported)data={...data,...savedImported};
 let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
 
 function update(){
@@ -211,36 +211,39 @@ function dateValue(v){
  return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):null;
 }
 function mapRows(headers,rows,file){
- const dateI=findCol(headers,['cycle start time','cycle start','cycle date','start date','date','sleep start time','start','day']);
- const recI=findCol(headers,['recovery score %','recovery score','recovery %','recovery']);
- const strainI=findCol(headers,['day strain','strain score','strain']);
- const hrvI=findCol(headers,['hrv rmssd (ms)','hrv rmssd','heart rate variability (ms)','average hrv','hrv','rmssd']);
- const rhrI=findCol(headers,['resting heart rate (bpm)','resting heart rate','resting hr','resting heart rate (bpm)','rhr']);
- const sleepI=findCol(headers,['asleep duration (min)','total sleep time (min)','sleep duration (min)','sleep duration','total sleep','sleep hours','hours asleep']);
- const calI=findCol(headers,['energy burned (cal)','energy burned (kcal)','calories burned','calories','energy burned']);
- const respI=findCol(headers,['respiratory rate (rpm)','respiratory rate']);
+ const dateI=findCol(headers,['date','cycle start time','cycle start','cycle date','start date','sleep start time','start','day']);
+ const recI=findCol(headers,['recovery_score_pct','recovery score %','recovery score','recovery %','recovery']);
+ const strainI=findCol(headers,['strain_score','day strain','strain score','strain']);
+ const hrvI=findCol(headers,['hrv_ms','hrv rmssd (ms)','hrv rmssd','heart rate variability (ms)','average hrv','hrv','rmssd']);
+ const rhrI=findCol(headers,['resting_heart_rate_bpm','resting heart rate (bpm)','resting heart rate','resting hr','rhr']);
+ const sleepScoreI=findCol(headers,['sleep_performance_pct','sleep performance %','sleep performance','sleep score']);
+ const sleepI=findCol(headers,['sleep_duration_min','asleep duration (min)','total sleep time (min)','sleep duration (min)','sleep duration','total sleep','sleep hours','hours asleep']);
+ const calI=findCol(headers,['calories_kcal','energy burned (cal)','energy burned (kcal)','calories burned','calories','energy burned']);
+ const stepsI=findCol(headers,['steps','step count','total steps']);
+ const spo2I=findCol(headers,['spo2_pct','spo2','oxygen saturation']);
+ const respI=findCol(headers,['respiratory_rate_rpm','respiratory rate (rpm)','respiratory rate']);
+ const tempI=findCol(headers,['skin_temperature_deviation_c','skin temperature deviation','skin temp deviation']);
  const workoutI=findCol(headers,['activity name','sport','workout name','activity']);
  const out=[];
  for(const row of rows){
   const date=dateValue(row[dateI]);if(!date)continue;
   const get=i=>i<0?null:number(row[i]);
   let sleep=get(sleepI);if(sleep!=null&&sleep>30)sleep=+(sleep/60).toFixed(2);
-  const rec=get(recI),strain=get(strainI),hrv=get(hrvI),rhr=get(rhrI),cal=get(calI);
-  if([rec,strain,hrv,rhr,sleep,cal].every(x=>x==null))continue;
-  out.push({date,recovery:rec,strain,hrv,rhr,sleepHours:sleep,calories:cal,respiratoryRate:get(respI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
+  const rec=get(recI),strain=get(strainI),hrv=get(hrvI),rhr=get(rhrI),cal=get(calI),steps=get(stepsI),score=get(sleepScoreI);
+  if([rec,strain,hrv,rhr,sleep,cal,steps,score].every(x=>x==null))continue;
+  out.push({date,recovery:rec,strain,hrv,rhr,sleepHours:sleep,sleepScore:score,calories:cal,steps,spo2:get(spo2I),respiratoryRate:get(respI),skinTempDeviation:get(tempI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
  }
  return out;
 }
 function applyImportedHistory(){
- const rows=load(historyRowsKey,[]);
- if(!rows.length)return;
+ const rows=load(historyRowsKey,[]);if(!rows.length)return;
  const byDate={};
- for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','strain','hrv','rhr','sleepHours','calories','respiratoryRate'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
+ for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','strain','hrv','rhr','sleepHours','sleepScore','calories','steps','spo2','respiratoryRate','skinTempDeviation'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
  const sorted=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
  const latest=k=>{for(let i=sorted.length-1;i>=0;i--)if(typeof sorted[i][k]==='number')return sorted[i][k];return null};
- const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',kcal:'calories'};
- let used=0;
- for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=Math.round(n*10)/10;used++;}}
+ const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',score:'sleepScore',kcal:'calories',steps:'steps',spo2:'spo2',resp:'respiratoryRate',skinTemp:'skinTempDeviation'};
+ let used=0;for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=Math.round(n*10)/10;used++;}}
+ const latestDate=sorted[sorted.length-1]?.date;if(latestDate)data.importedDate=latestDate;
  if(used){data.tag='IMPORTED DATA';save('wk_dashboard_imported_v1',data);update();}
 }
 function importedSummary(){
@@ -251,7 +254,7 @@ function importedSummary(){
  const vals=k=>rows.map(x=>x[k]).filter(x=>typeof x==='number'&&Number.isFinite(x));
  const mean=k=>{const a=vals(k);return a.length?(a.reduce((s,n)=>s+n,0)/a.length):null};
  const fmt=(n,d=0)=>n==null?'—':n.toFixed(d);
- $('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
+ $('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h · Steps: '+fmt(mean('steps'),0)+'<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
  applyImportedHistory();
 }
 $('importWhoop')?.addEventListener('click',()=>$('whoopFiles').click());
@@ -287,10 +290,14 @@ const existingProfile=load(profileKey,null);
 const gate=$('onboarding');
 function finishSetup(){gate.classList.remove('on');document.querySelector('main').style.display='';document.querySelector('nav').style.display='';}
 if(!existingProfile){gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';}
-$('createProfile').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email:String(f.get('email')).trim()};save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});$('profileStep').classList.remove('on');$('connectStep').classList.add('on');};
+$('createProfile').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const prior=load(profileKey,null);const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email:String(f.get('email')).trim(),passwordChanged:!!String(f.get('password')||'')};if(!p.password){const prior=load(profileKey,null);if(!prior){$('signupPassword').required=true;return;} }delete p.passwordChanged;save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});refreshAccount();$('profileStep').classList.remove('on');$('connectStep').classList.add('on');};
 $('toggleSignupPassword').onclick=()=>{const input=$('signupPassword');const visible=input.type==='password';input.type=visible?'text':'password';$('toggleSignupPassword').textContent=visible?'Hide':'Show';};
-const account=load(profileKey,null);if(account){$('accountName').textContent=account.name||'WHOOP-KILLER member';$('accountEmail').textContent=account.email||'';}
-$('editAccount').onclick=()=>{gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';$('profileStep').classList.add('on');$('connectStep').classList.remove('on');const f=$('createProfile');for(const [k,v] of Object.entries(account||{})){if(f.elements[k])f.elements[k].value=v;}};
+let account=load(profileKey,null);
+function refreshAccount(){account=load(profileKey,null);$('accountName').textContent=account?.name||'No account connected';$('accountEmail').textContent=account?.email||'';$('accountStatus').textContent=account?'Profile saved on this device':'You are disconnected';$('connectAccount').textContent=account?'Account connected':'Connect your account';}
+refreshAccount();
+$('editAccount').onclick=()=>{gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';$('profileStep').classList.add('on');$('connectStep').classList.remove('on');const f=$('createProfile');for(const [k,v] of Object.entries(account||{})){if(f.elements[k])f.elements[k].value=v;}f.elements.password.value='';f.elements.password.required=false;f.elements.password.placeholder='Leave blank to keep current password';};
+$('connectAccount').onclick=()=>{if(account){$('accountStatus').textContent='This profile is already connected on this device.';return;}gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';$('profileStep').classList.add('on');$('connectStep').classList.remove('on');};
+$('disconnectAccount').onclick=()=>{if(!confirm('Disconnect this local profile on this device? Your imported WHOOP history will remain saved.'))return;localStorage.removeItem(profileKey);account=null;refreshAccount();gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';$('profileStep').classList.add('on');$('connectStep').classList.remove('on');$('createProfile').reset();};
 $('startConnect').onclick=()=>{$('setupStatus').textContent='Opening Bluetooth device selection…';finishSetup();$('connect').click();};
 $('skipConnect').onclick=finishSetup;
 if(existingProfile){const p=$('Profile');if(p){const card=document.createElement('div');card.innerHTML='<h2>Your profile</h2><div class="card"><b></b><p class="dim"></p><p class="dim"></p><p class="dim"></p></div>';card.querySelector('b').textContent=existingProfile.name;const ps=card.querySelectorAll('p');ps[0].textContent=existingProfile.age+' years · '+existingProfile.weight+' kg · '+existingProfile.height+' cm';ps[1].textContent=existingProfile.location+', '+existingProfile.country;ps[2].textContent=existingProfile.email;p.appendChild(card);}}
