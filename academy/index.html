@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>WHOOP-KILLER</title>
+<style>
+:root{color-scheme:dark;--g:#34e055;--o:#f08632;--r:#ee2c4a;--c:#3ec9ea}
+body{margin:0;background:#000;color:#fff;font:15px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(100px + env(safe-area-inset-bottom))}
+section{display:none}section.on{display:block}
+h1{font-size:32px;font-weight:800;margin:0}h2{font-size:18px;font-weight:800;margin:26px 0 12px}
+.sub,small,.dim{color:#8b908c}
+.tag{color:var(--o);font-size:11px;font-weight:800;margin:18px 0}
+.card{background:#161a17;border:1px solid #222723;border-radius:18px;padding:16px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.top{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#8b908c}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.val{font-size:27px;font-weight:800;margin-top:12px}.val small{font-size:12px;margin-left:5px;font-weight:600}
+.hero{text-align:center;padding:24px 16px}.hero .val{font-size:52px}
+.row{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:14px 0 8px;text-align:left}
+.bar{height:6px;border-radius:3px;background:#2a2f2b;overflow:hidden}.bar i{display:block;height:100%}
+button{font:inherit;color:inherit;border:0;background:none}
+.go{width:100%;background:var(--g);color:#000;font-weight:800;border-radius:12px;padding:13px;margin-top:14px}
+#connect{width:100%;display:flex;gap:14px;align-items:center;text-align:left}#connect span{flex:1}
+input[type=range]{width:100%;accent-color:var(--g)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d0f0d;border-top:1px solid #222;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:10px 0;font-size:10px;font-weight:700;color:#777}nav button svg{display:block;margin:0 auto 3px}nav button.on{color:var(--g)}
+#onboarding{position:fixed;inset:0;z-index:9999;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 30px;display:block}#onboarding.on{display:block}#onboarding .wrap{max-width:430px;margin:auto}#onboarding input{box-sizing:border-box;width:100%;background:#161a17;border:1px solid #303832;border-radius:11px;padding:13px;color:#fff;font:inherit;margin:5px 0 13px}#onboarding label{display:block;color:#a0a5a1;font-size:13px;font-weight:650}#onboarding h1{margin:12px 0 8px}#onboarding .step{display:none}#onboarding .step.on{display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
+<body><div id="onboarding" style="display:block;position:fixed;inset:0;z-index:2147483647;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 30px"><div class="wrap"><div style="color:var(--g);font-weight:850;letter-spacing:1px">WHOOP-KILLER</div><div class="step on" id="profileStep"><h1>Create your profile</h1><p class="sub">Set up your personal performance dashboard.</p><form id="createProfile"><label>Full name<input name="name" autocomplete="name" required placeholder="Your name"></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required placeholder="Age"></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required placeholder="Weight"></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required placeholder="Height"></label><label>Country<input name="country" autocomplete="country-name" required placeholder="Country"></label><label>City / region<input name="location" autocomplete="address-level2" required placeholder="Where you are from"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" style="flex:1;min-width:0"><button type="button" class="go" id="toggleSignupPassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Create account</button><button type="button" class="go" id="showSignin" style="background:#252b26;color:#fff">I already have an account · Sign in</button></form></div><div class="step" id="signinStep"><h1>Welcome back</h1><p class="sub">Sign in to your WHOOP-KILLER account.</p><form id="signinForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="signinPassword" name="password" type="password" autocomplete="current-password" required style="flex:1;min-width:0"><button type="button" class="go" id="toggleSigninPassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Sign in</button><button type="button" class="go" id="forgotPasswordButton" style="background:#202521;color:var(--g)">Forgot password?</button><button type="button" class="go" id="backSignup" style="background:#252b26;color:#fff">Create a new account</button><p class="dim" id="signinError"></p></form></div><div class="step" id="forgotPasswordStep"><h1>Reset your password</h1><p class="sub">Enter your account email. We'll send you a secure reset link.</p><form id="forgotPasswordForm"><label>Email<input name="email" type="email" autocomplete="email" required></label><button class="go" type="submit">Send reset link</button><button type="button" class="go" id="backFromForgot" style="background:#252b26;color:#fff">Back to sign in</button><p class="dim" id="forgotPasswordStatus" role="status" aria-live="polite"></p></form></div><div class="step" id="newPasswordStep"><h1>Choose a new password</h1><p class="sub">Enter a new password for your WHOOP-KILLER account.</p><form id="newPasswordForm"><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirm new password<input name="confirm" type="password" autocomplete="new-password" minlength="8" required></label><button class="go" type="submit">Update password</button><p class="dim" id="newPasswordStatus" role="status" aria-live="polite"></p></form></div><div class="step" id="deleteStep"><h1>Delete your account permanently</h1><p class="sub">Enter the email and password for the account you want to delete.</p><form id="deleteForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<div style="display:flex;gap:8px;align-items:center"><input id="deletePassword" name="password" type="password" autocomplete="current-password" required style="flex:1;min-width:0"><button type="button" class="go" id="toggleDeletePassword" style="width:auto;padding:10px 13px">Show</button></div></label><button class="go" type="submit">Continue</button><button type="button" class="go" id="cancelDelete" style="background:#252b26;color:#fff">Cancel</button><p class="dim" id="deleteError"></p></form></div><div class="step" id="confirmDeleteStep"><h1>Are you sure?</h1><p class="sub">This permanently deletes this account and its WHOOP-KILLER data stored in this browser. This cannot be undone.</p><button class="go" id="confirmDelete" style="background:#7a252b">Delete account permanently</button><button class="go" id="cancelConfirmDelete" style="background:#252b26;color:#fff">Cancel</button></div><div class="step" id="connectStep"><h1>Connect your WHOOP</h1><p class="sub">Your profile is ready. Now connect your band to start receiving live heart-rate data.</p><button class="go" id="startConnect">Connect WHOOP by Bluetooth</button><button class="go" id="skipConnect" style="background:#252b26;color:#fff">Do this later</button><p class="dim" id="setupStatus"></p></div><div class="step" id="accountEditStep"><h1>Edit account details</h1><p class="sub">Update your saved profile information.</p><form id="accountEditForm"><label>Full name<input name="name" required></label><div class="two"><label>Age<input name="age" type="number" min="13" max="120" required></label><label>Weight (kg)<input name="weight" type="number" min="20" max="350" step="0.1" required></label></div><label>Height (cm)<input name="height" type="number" min="100" max="250" required></label><label>Country<input name="country" required></label><label>City / region<input name="location" required></label><label>Email<input name="email" type="email" readonly></label><button class="go" type="submit">Save changes</button><button class="go" type="button" id="cancelAccountEdit" style="background:#252b26;color:#fff">Cancel</button><p class="dim" id="accountEditError" role="status"></p></form></div></div></div><main style="display:none"></main><nav style="display:none"></nav>
+<script>
+const I={Stress:'M3 12h4l3-8 4 16 3-8h4',Today:'M3 11 12 3l9 8M5 10v10h14V10',Sleep:'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10',Recovery:'M12 20S3 14 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 14 12 20 12 20',Strain:'M12 3c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 2 2s2-3 1-8',Profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0',kcal:'M13 2 5 14h6l-1 8 9-13h-6z',hrv:'M2 12h4l3-8 5 16 3-8h5',steps:'M13 4h.1M9 21l3-6-2-3 1-5 3 4h3M11 7l-4 3M13 14l2 7',rest:'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6',lungs:'M12 3v9M9 8c-4 1-6 8-5 12 3 1 6-1 6-4zM15 8c4 1 6 8 5 12-3 1-6-1-6-4z',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z'};
+const icon=(n,c='g')=>`<svg style="color:var(--${c})" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
+const v=(k,u)=>`<div class="val"><span data-k="${k}"></span><small>${u}</small></div>`;
+const tile=(n,label,k,u,c)=>`<div class="card"><div class="top">${icon(n,c)}<span>${label}</span></div>${v(k,u)}</div>`;
+const bar=(label,k,c='g')=>`<div class="row"><span>${label}</span><span style="color:var(--${c})" data-k="${k}p"></span></div><div class="bar"><i style="background:var(--${c})" data-bar="${k}"></i></div>`;
+const grid=(...t)=>`<div class="grid">${t.join('')}</div>`;
+const page=(name,sub,body)=>`<section id="${name}"><h1>${name}</h1><div class="sub">${sub}</div><div class="tag">● <span data-k="tag"></span></div>${body}</section>`;
+const rhr=tile('Recovery','RESTING HR','rhr','bpm','r'), hrv=tile('hrv','HRV','hrv','ms'), steps=tile('steps','STEPS','steps','steps');
+
+document.querySelector('main').innerHTML=
+page('Today',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}),
+ `<div class="card"><div class="top">RECOVERY</div><div class="val" style="font-size:52px;color:var(--g)"><span data-k="rec"></span><small>%</small></div>${bar('Recovery score','rec')}</div><h2>Your metrics</h2>`+
+ grid(tile('Sleep','SLEEP','sleep','hours'),tile('Strain','STRAIN','strain','/ 21','o'),tile('kcal','CALORIES','kcal','kcal','o'),rhr,hrv,steps)+`<h2>Additional WHOOP metrics</h2>`+grid(tile('lungs','SpO₂','spo2','%','c'),tile('hrv','RESPIRATORY RATE','resp','rpm'),tile('rest','SKIN TEMP. DEVIATION','skinTemp','°C'))+
+ `<h2>Rest &amp; stress</h2>`+grid(tile('rest','REST','rest','hours'),tile('Profile','STRESS','stress','level','o'))+
+ `<h2>Fitness</h2>`+tile('lungs','VO₂ MAX','vo2','ml/kg/min','c'))+
+page('Sleep','Your sleep performance and rest',
+ `<div class="card hero">${icon('Sleep')}${v('sleep','')}<small>HOURS OF SLEEP</small></div><h2>Sleep performance</h2>${bar('Sleep goal','score')}<br><h2>Sleep history</h2><div class="card" id="sleepTrend"><p class="dim">No sleep history available.</p></div>`+
+ grid(tile('steps','SLEEP SCORE','score','%'),tile('rest','REST','rest','hours'))+
+ `<h2>Sleep stages</h2><div class="card"><div class="row"><span>Awake</span><b data-k="awakeMinutes">--</b></div><div class="row"><span>Light sleep</span><b data-k="lightMinutes">--</b></div><div class="row"><span>Deep sleep</span><b data-k="deepMinutes">--</b></div><div class="row"><span>REM sleep</span><b data-k="remMinutes">--</b></div><div class="row"><span>Sleep start</span><b data-k="sleepStart">--</b></div><div class="row"><span>Wake time</span><b data-k="wakeTime">--</b></div><p class="dim">Sleep stages and times appear only when your imported WHOOP/NOOP file contains those records. Heart rate alone cannot identify sleep stages.</p></div>`)+
+page('Recovery','Understand how your body is recovering',
+ `<div class="card hero"><small>RECOVERY SCORE</small><div class="val" style="color:var(--g)"><span data-k="rec"></span>%</div>${bar('Recovery','rec')}</div><h2>Body metrics</h2>`+grid(hrv,rhr)+
+ `<h2>Recovery history</h2><div class="card" id="recoveryTrend"><p class="dim">No recovery history available.</p></div><h2>Rest</h2>${tile('rest','REST DURATION','rest','hours')}<h2>Physiological stress</h2><div class="card"><div class="row"><span>Stress score</span><b data-k="stress">--</b></div><p class="dim">Measured stress appears only when a connected sensor or imported WHOOP/NOOP record supplies a physiological stress score. No self-reported poll or estimated score is used.</p></div>`)+
+page('Stress','Your physiological stress and daily patterns',
+ `<div class="card hero"><small>PHYSIOLOGICAL STRESS</small><div class="val" style="color:var(--o)"><span data-k="stress"></span></div><p class="dim">Measured stress score from imported WHOOP/NOOP records. No self-reported questionnaire or estimate is used.</p></div><h2>Stress history</h2><div class="card" id="stressHistory"><p class="dim">No physiological stress history available. Import a compatible data export to see measured records.</p></div><h2>About this measurement</h2><div class="card"><p class="dim">Stress values are displayed only when your data source explicitly provides a physiological stress score. Heart rate, HRV or a user poll are not substituted for a measured stress score.</p></div>`)+
+page('Strain','Your daily activity and energy',
+ `<div class="card hero">${icon('Strain','o')}${v('strain','')}<small>DAILY STRAIN / 21</small>${bar('Daily strain','strain','o')}</div><h2>Strain history</h2><div class="card" id="strainTrend"><p class="dim">No strain history available.</p></div><h2>Energy expenditure</h2>${tile('kcal','CALORIES BURNED','kcal','kcal','o')}<h2>Activity</h2>`+grid(steps,tile('rest','REST','rest','hours')))+
+page('Profile','Your account and app settings',
+ `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>WHOOP DATA</h2><div class="card" style="border:1px solid var(--g);padding:16px"><p class="dim" id="importStatus" style="margin:0 0 10px">No WHOOP data added yet.</p><input id="whoopFiles" type="file" accept=".csv,.zip,text/csv,application/zip" multiple hidden><div style="display:flex;flex-wrap:wrap;gap:9px"><button class="go" id="addWhoopData" type="button" style="flex:1 1 44%;margin:0">＋ Add data</button><button class="go" id="removeWhoopData" type="button" style="flex:1 1 44%;margin:0;background:#292e2a;color:#fff">Remove data</button><button class="go" id="deleteAllData" type="button" style="flex:1 1 44%;margin:0;background:#402126;color:#fff">Delete all data</button><button class="go" id="exportWhoop" type="button" style="flex:1 1 44%;margin:0;background:#202521;color:#fff">Export data</button></div><button class="go" id="noWhoopData" type="button" style="margin-top:9px;background:#202521;color:#a0a5a1">I don’t have past data</button><div id="historySummary" hidden></div></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Your account</h2><div class="card"><b id="accountName">Profile not loaded</b><p class="dim" id="accountEmail"></p><p class="dim" id="accountStatus">Profile saved on this device</p><button class="go" id="connectAccount" type="button">Connect your account</button><button class="go" id="editAccount" type="button" style="background:#252b26;color:#fff">Edit account details</button><button class="go" id="disconnectAccount" type="button" style="background:#402126;color:#fff">Log out</button><button class="go" id="deleteAccount" type="button" style="background:#402126;color:#fff">Delete account permanently</button></div><h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>Help center</h2><div class="card"><b>Chat with support</b><p class="dim">Send a message to the WHOOP-KILLER support team. Send your message directly to the WHOOP-KILLER support team without leaving the app.</p><form id="supportForm"><label style="display:block;color:#a0a5a1;margin:10px 0 5px">Your email</label><input id="supportEmail" type="email" required placeholder="you@example.com" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><label style="display:block;color:#a0a5a1;margin:12px 0 5px">How can we help?</label><textarea id="supportMessage" required rows="5" placeholder="Write your message here…" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit;resize:vertical"></textarea><button class="go" type="submit">Send message</button><p id="supportStatus" class="dim" role="status" aria-live="polite"></p></form><p class="dim" style="font-size:12px">Or email <a href="mailto:sasha.whoopkiller@gmail.com" style="color:var(--g)">sasha.whoopkiller@gmail.com</a> directly.</p></div><div class="card"><p class="dim">Accounts and imported data are currently stored only in this browser on this device. They do not sync across devices.</p></div>`);
+
+
+const $=id=>document.getElementById(id);
+let activeUserId=null;const scopedKey=k=>activeUserId?'wk_user_'+activeUserId+'_'+k:k;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(scopedKey(k)))??d}catch(e){return d}};
+const save=(k,x)=>{try{localStorage.setItem(scopedKey(k),JSON.stringify(x))}catch(e){}};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+let data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
+let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
+
+function update(){
+ document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;
+  if(!(k in data)){const x=data[k.slice(0,-1)];e.textContent=x==='--'?'--':Math.round(k==='strainp'?x/21*100:x)+'%'}else e.textContent=data[k]});
+ document.querySelectorAll('[data-bar]').forEach(e=>{const k=e.dataset.bar;e.style.width=(+data[k]||0)/(k==='strain'?21:100)*100+'%'});
+}
+function show(name){
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===name));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===name));scrollTo(0,0);
+}
+document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Stress','Strain','Profile'].map(n=>`<button data-t="${n}">${icon(n,'none').replace('var(--none)','inherit')}${n}</button>`).join('');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function totals(){
+ // Heart-rate samples alone are not sufficient to calculate WHOOP strain or resting HR.
+ // Keep those metrics blank unless a trusted data source provides them.
+}
+const say=t=>$('status').textContent=t;
+$('connect').onclick=async()=>{
+ if(window.webkit?.messageHandlers?.whoopBluetooth){
+  say('Starting native Bluetooth scan…');
+  window.webkit.messageHandlers.whoopBluetooth.postMessage({action:'connect'});
+  return;
+ }
+ if(!navigator.bluetooth){
+  $('dot').style.color='var(--o)';
+  say('Bluetooth is not available in this browser. On iPhone, use Bluefy for Bluetooth; Safari cannot provide this connection.');
+  return;
+ }
+ if(device?.gatt?.connected){
+  device.gatt.disconnect();
+  $('dot').style.color='var(--o)';
+  $('connect').querySelector('#status')?.replaceChildren(document.createTextNode('Disconnected. Tap to connect again.'));
+  return;
+ }
+ try{
+  say('Choose your WHOOP band in the Bluetooth device list…');
+  // Do not filter by the advertised name: some BLE devices hide or alter it.
+  // The chooser remains user-initiated and only requests the standard Heart Rate service.
+  const selected=await navigator.bluetooth.requestDevice({
+   acceptAllDevices:true,
+   optionalServices:['heart_rate','battery_service']
+  });
+  device=selected;
+  device.addEventListener('gattserverdisconnected',()=>{
+   last=null;
+   $('dot').style.color='var(--o)';
+   say('Disconnected. Tap to reconnect.');
+  },{once:true});
+  say('Connecting to '+(device.name||'selected device')+'…');
+  const g=await device.gatt.connect();
+  const service=await g.getPrimaryService('heart_rate');
+  const c=await service.getCharacteristic('heart_rate_measurement');
+  c.oncharacteristicvaluechanged=e=>read(e.target.value);
+  await c.startNotifications();
+  for(const k of ['rec','sleep','kcal','steps','rest','score','hrv','rhr'])data[k]='--';
+  data.tag='LIVE HEART RATE';
+  totals();
+  update();
+  $('dot').style.color='var(--g)';
+  say('Connected. Waiting for live heart-rate samples…');
+  navigator.wakeLock?.request('screen').catch(()=>{});
+ }catch(e){
+  $('dot').style.color='var(--o)';
+  const message=e?.name==='NotFoundError'?'No device selected. Try again.':
+   e?.name==='SecurityError'?'Bluetooth permission was blocked. Open this page in a browser that supports Web Bluetooth.':
+   e?.message||'Unknown Bluetooth error';
+  say('Could not connect: '+message);
+ }
+};
+window.addEventListener('whoopNativeHeartRate',event=>{
+ const bpm=Number(event.detail?.bpm);if(!Number.isFinite(bpm)||bpm<=0)return;
+ const bytes=new Uint8Array([0,bpm]);read(new DataView(bytes.buffer));
+});
+window.addEventListener('whoopNativeStatus',event=>{
+ const message=String(event.detail?.message||'');if(message)say(message);
+ if(event.detail?.connected){$('dot').style.color='var(--g)';}
+ else if(event.detail?.connected===false){$('dot').style.color='var(--o)';}
+});
+function read(x){
+ const f=x.getUint8(0), wide=f&1, hr=wide?x.getUint16(1,true):x.getUint8(1), now=Date.now();
+ if(!hr)return;
+ say('Connected, '+hr+' bpm');
+ if(f&16)for(let i=(wide?3:2)+(f&8?2:0);i+1<x.byteLength;i+=2){
+  const rr=x.getUint16(i,true)/1.024;
+  if(rr<300||rr>2000){last=null;continue}
+  if(last&&Math.abs(rr-last)/last<.2)diffs.push((rr-last)**2);
+  last=rr;
+ }
+ diffs=diffs.slice(-300);
+ if(diffs.length>=30)data.hrv=Math.round(Math.sqrt(avg(diffs)));
+ if(!bucket.length)start=now;
+ bucket.push(hr);
+ if(now-start>=60000){
+  history.push([start,Math.round(avg(bucket)),data.hrv==='--'?null:data.hrv]);
+  history=history.filter(p=>p[0]>now-30*864e5);bucket=[];save('history',history);totals();
+ }
+ update();
+}
+update();show('Today');
+</script>
+<script>
+let me=load('me',{age:30,kg:70,sex:'m'});
+// Sleep is passive: no manual bedtime button. Sleep-stage and recovery values
+// are shown only when supported source data is available; heart rate alone
+// cannot reliably identify sleep stages or calculate a clinical recovery score.
+
+const baseTotals=totals;
+totals=function(){ baseTotals(); };
+let batt, hooked;
+async function again(){
+ try{
+  const g=await device.gatt.connect();
+  const c=await (await g.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  c.oncharacteristicvaluechanged=e=>read(e.target.value);
+  await c.startNotifications();
+  $('dot').style.color='var(--g)';
+ }catch(e){setTimeout(again,5000)}
+}
+const baseRead=read;
+read=function(x){
+ baseRead(x);
+ if(hooked!==device){
+  hooked=device;
+  device.addEventListener('gattserverdisconnected',again);
+  device.gatt.getPrimaryService('battery_service').then(s=>s.getCharacteristic('battery_level')).then(c=>c.readValue()).then(v=>batt=v.getUint8(0)).catch(()=>{});
+ }
+ if(batt!=null)$('status').textContent+=' · battery '+batt+'%';
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&device)navigator.wakeLock?.request('screen').catch(()=>{})});
+
+// Import WHOOP's official CSV export and normalize historical metrics.
+const importedKey='whoop_import_v1';
+const historyRowsKey='whoop_history_rows_v1';
+function parseCSV(text){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i],next=text[i+1];
+  if(quoted){if(ch==='"'&&next==='"'){field+='"';i++}else if(ch==='"')quoted=false;else field+=ch}
+  else if(ch==='"')quoted=true;
+  else if(ch===','){row.push(field);field=''}
+  else if(ch==='\n'){row.push(field);rows.push(row);row=[];field=''}
+  else if(ch!=='\r')field+=ch;
+ }
+ if(field.length||row.length){row.push(field);rows.push(row)}
+ return rows;
+}
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function findCol(headers,terms){
+ const hs=headers.map(norm);
+ for(const term of terms){const t=norm(term);let i=hs.findIndex(h=>h===t);if(i>=0)return i}
+ for(const term of terms){const t=norm(term);let i=hs.findIndex(h=>h.includes(t));if(i>=0)return i}
+ return -1;
+}
+function number(v){if(v==null||v==='')return null;const n=Number(String(v).replace(/[% ,]/g,''));return Number.isFinite(n)?n:null}
+function dateValue(v){
+ if(!v)return null;
+ const n=Date.parse(v);if(Number.isFinite(n))return new Date(n).toISOString().slice(0,10);
+ const m=String(v).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+ return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):null;
+}
+function mapRows(headers,rows,file){
+ const dateI=findCol(headers,['date','cycle start time','cycle start','cycle date','start date','sleep start time','start','day']);
+ const recI=findCol(headers,['recovery_score_pct','recovery score %','recovery score','recovery %','recovery']);
+ const stressI=findCol(headers,['stress_score','stress score','stress level','physiological stress score','stress']);
+ const strainI=findCol(headers,['strain_score','day strain','strain score','strain']);
+ const hrvI=findCol(headers,['hrv_ms','hrv rmssd (ms)','hrv rmssd','heart rate variability (ms)','average hrv','hrv','rmssd']);
+ const rhrI=findCol(headers,['resting_heart_rate_bpm','resting heart rate (bpm)','resting heart rate','resting hr','rhr']);
+ const sleepScoreI=findCol(headers,['sleep_performance_pct','sleep performance %','sleep performance','sleep score']);
+ const sleepI=findCol(headers,['sleep_duration_min','asleep duration (min)','total sleep time (min)','sleep duration (min)','sleep duration','total sleep','sleep hours','hours asleep']);
+ const calI=findCol(headers,['calories_kcal','energy burned (cal)','energy burned (kcal)','calories burned','calories','energy burned']);
+ const stepsI=findCol(headers,['steps','step count','total steps']);
+ const spo2I=findCol(headers,['spo2_pct','spo2','oxygen saturation']);
+ const respI=findCol(headers,['respiratory_rate_rpm','respiratory rate (rpm)','respiratory rate']);
+ const tempI=findCol(headers,['skin_temperature_deviation_c','skin temperature deviation','skin temp deviation']);
+ const workoutI=findCol(headers,['activity name','sport','workout name','activity']);
+ const awakeI=findCol(headers,['awake duration (min)','awake time (min)','awake duration','awake']);
+ const lightI=findCol(headers,['light sleep duration (min)','light sleep (min)','light sleep duration','light sleep']);
+ const deepI=findCol(headers,['deep sleep duration (min)','slow wave sleep duration (min)','deep sleep (min)','deep sleep duration','deep sleep']);
+ const remI=findCol(headers,['rem sleep duration (min)','rem duration (min)','rem sleep (min)','rem sleep duration','rem sleep']);
+ const sleepStartI=findCol(headers,['sleep onset','sleep start time','sleep start','bedtime']);
+ const wakeI=findCol(headers,['wake time','sleep end time','final wake time','wakeup time']);
+ const out=[];
+ for(const row of rows){
+  const date=dateValue(row[dateI]);if(!date)continue;
+  const get=i=>i<0?null:number(row[i]);
+  let sleep=get(sleepI);if(sleep!=null&&sleep>30)sleep=+(sleep/60).toFixed(2);
+  const rec=get(recI),stress=get(stressI),strain=get(strainI),hrv=get(hrvI),rhr=get(rhrI),cal=get(calI),steps=get(stepsI),score=get(sleepScoreI);
+  const awake=get(awakeI),light=get(lightI),deep=get(deepI),rem=get(remI);
+  const sleepStart=sleepStartI<0?null:(row[sleepStartI]||null),wakeTime=wakeI<0?null:(row[wakeI]||null);
+  if([rec,stress,strain,hrv,rhr,sleep,cal,steps,score,awake,light,deep,rem].every(x=>x==null)&&!sleepStart&&!wakeTime)continue;
+  out.push({date,recovery:rec,stressScore:stress,strain,hrv,rhr,sleepHours:sleep,sleepScore:score,awakeMinutes:awake,lightMinutes:light,deepMinutes:deep,remMinutes:rem,sleepStart,wakeTime,calories:cal,steps,spo2:get(spo2I),respiratoryRate:get(respI),skinTempDeviation:get(tempI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
+ }
+ return out;
+}
+function rebuildNormalizedHistory(){
+ const files=load(importedKey,[]),rebuilt=[];
+ for(const file of files){if(Array.isArray(file.headers)&&Array.isArray(file.rows))rebuilt.push(...mapRows(file.headers,file.rows,file.name||'WHOOP export'));}
+ const unique=new Map();for(const row of rebuilt){const key=[row.date,row.source].join('|');unique.set(key,{...(unique.get(key)||{}),...row});}
+ const result=[...unique.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ save(historyRowsKey,result);return result;
+}
+function applyImportedHistory(){
+ const rows=rebuildNormalizedHistory();if(!rows.length)return;
+ const byDate={};
+ for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','stressScore','strain','hrv','rhr','sleepHours','sleepScore','awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime','calories','steps','spo2','respiratoryRate','skinTempDeviation'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
+ const sorted=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
+ const latest=k=>{for(let i=sorted.length-1;i>=0;i--)if(typeof sorted[i][k]==='number')return sorted[i][k];return null};
+ const fields={rec:'recovery',stress:'stressScore',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',rest:'sleepHours',score:'sleepScore',kcal:'calories',steps:'steps',spo2:'spo2',resp:'respiratoryRate',skinTemp:'skinTempDeviation'};
+ let used=0;for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=Math.round(n*10)/10;used++;}}
+ const latestDate=sorted[sorted.length-1]?.date;if(latestDate)data.importedDate=latestDate;
+ if(used){data.tag='IMPORTED DATA';save('wk_dashboard_imported_v1',data);update();}
+ renderStressHistory(sorted);
+ renderTrendCharts(sorted);
+}
+function renderTrendCharts(rows){
+ const specs=[['sleepTrend','sleepHours','Sleep duration','h',12],['recoveryTrend','recovery','Recovery','%',100],['strainTrend','strain','Strain','',21]];
+ for(const [id,key,label,unit,max] of specs){
+  const el=$(id);if(!el)continue;
+  const items=rows.filter(r=>typeof r[key]==='number'&&Number.isFinite(r[key])).slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
+  if(!items.length){el.innerHTML='<p class="dim">No '+label.toLowerCase()+' history available yet. Import records containing this metric to see a trend.</p>';continue;}
+  const vals=items.map(r=>Math.max(0,Math.min(max,r[key]))),gap=3,bw=Math.max(2,(100-gap*(vals.length-1))/vals.length);
+  const bars=vals.map((v,i)=>{const bh=Math.max(2,v/max*54);return '<rect x="'+(i*(bw+gap)).toFixed(2)+'" y="'+(58-bh).toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+bh.toFixed(2)+'" rx="1.5" fill="currentColor" opacity=".82"><title>'+items[i].date+': '+v+unit+'</title></rect>';}).join('');
+  el.innerHTML='<div class="row"><b>'+label+'</b><small class="dim">Last '+items.length+' records</small></div><svg viewBox="0 0 100 64" role="img" aria-label="'+label+' history chart" style="width:100%;height:auto;color:var(--g)">'+bars+'</svg><div class="row dim"><small>'+items[0].date+'</small><small>'+items[items.length-1].date+'</small></div><div class="row"><span>Latest</span><b>'+vals[vals.length-1]+unit+'</b></div>';
+ }
+}
+function renderStressHistory(rows){
+ const el=$('stressHistory');if(!el)return;
+ const items=rows.filter(r=>typeof r.stressScore==='number'&&Number.isFinite(r.stressScore)).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
+ if(!items.length){el.innerHTML='<p class="dim">No physiological stress history available. Import a compatible data export to see measured records.</p>';return;}
+ el.innerHTML=items.map(r=>'<div class="row"><span>'+r.date+'</span><b>'+r.stressScore+'</b></div>').join('');
+}
+function importedSummary(){
+ const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
+ const files=all.length,dates=rows.map(x=>x.date).filter(Boolean).sort();
+ $('importStatus').textContent=files?files+' CSV file(s) saved on this device.':'No history imported yet.';
+ if(!rows.length){$('historySummary').textContent=files?'Files saved, but no dated metric records were recognized. Check that you selected WHOOP CSV export files.':'After importing, your past WHOOP metrics will appear here.';return}
+ const vals=k=>rows.map(x=>x[k]).filter(x=>typeof x==='number'&&Number.isFinite(x));
+ const mean=k=>{const a=vals(k);return a.length?(a.reduce((s,n)=>s+n,0)/a.length):null};
+ const fmt=(n,d=0)=>n==null?'—':n.toFixed(d);
+ $('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h · Steps: '+fmt(mean('steps'),0)+'<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
+ applyImportedHistory();
+}
+$('addWhoopData').onclick=()=>$('whoopFiles').click();
+function refreshImportControls(){const n=load(importedKey,[]).length,rows=load(historyRowsKey,[]).length,skipped=load('whoop_no_data_v1',false);$('importStatus').textContent=n?`WHOOP data added · ${n} CSV file(s), ${rows} dated records`:skipped?'No past WHOOP data added. You can import it later.':'No WHOOP data added yet.';$('importStatus').style.display=n?'none':'block';$('removeWhoopData').disabled=!n;$('removeWhoopData').style.opacity=n?'1':'.45';$('noWhoopData').style.display=n||skipped?'none':'block'}
+$('noWhoopData').onclick=()=>{save('whoop_no_data_v1',true);refreshImportControls()};
+$('removeWhoopData').onclick=()=>{if(!load(importedKey,[]).length)return;if(!confirm('Remove all imported WHOOP data from this account?'))return;save(importedKey,[]);save(historyRowsKey,[]);save('whoop_no_data_v1',false);localStorage.removeItem(scopedKey('wk_dashboard_imported_v1'));location.reload()};
+// Support form is handled by the authenticated Supabase Edge Function below; no mailto or third-party fallback.
+$('whoopFiles').onchange=async e=>{
+ const files=[...(e.target.files||[])];if(!files.length)return;
+ $('importStatus').textContent='Reading WHOOP export…';
+ const all=load(importedKey,[]),known=new Set(all.map(x=>x.name+'|'+x.size));
+ const mapped=load(historyRowsKey,[]);let added=0,recognized=0;
+ for(const file of files){
+  if(known.has(file.name+'|'+file.size))continue;
+  try{
+   const parsed=parseCSV(await file.text()),headers=parsed.shift()||[],dataRows=parsed.filter(r=>r.some(v=>v.trim()));
+   const record={name:file.name,size:file.size,importedAt:new Date().toISOString(),headers,rows:dataRows};
+   all.push(record);added++;
+   const normalized=mapRows(headers,dataRows,file.name);mapped.push(...normalized);recognized+=normalized.length;
+  }catch(err){console.error('WHOOP import failed',file.name,err)}
+ }
+ save(importedKey,all);save(historyRowsKey,mapped);save('whoop_no_data_v1',false);importedSummary();applyImportedHistory();
+ if(added)$('importStatus').textContent+=' Added '+added+' file(s); recognized '+recognized.toLocaleString()+' dated metric records.';
+ else $('importStatus').textContent+=' No new files; selected files were already imported.';
+ e.target.value='';refreshImportControls();
+};
+if($('exportWhoop'))$('exportWhoop').onclick=()=>{
+ const rows=load(historyRowsKey,[]);
+ if(!rows.length){$('importStatus').textContent='There is no imported history to export yet.';return}
+ const columns=[...new Set(rows.flatMap(row=>Object.keys(row&&typeof row==='object'?row:{})))];
+ const cell=value=>{if(value===null||value===undefined)return '';const raw=typeof value==='object'?JSON.stringify(value):String(value);return '"'+raw.replace(/"/g,'""')+'"';};
+ const csv=[columns.map(cell).join(','),...rows.map(row=>columns.map(key=>cell(row[key])).join(','))].join('\\r\\n');
+ const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-health-data.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ $('importStatus').textContent='Exported '+rows.length+' records as CSV.';
+};
+rebuildNormalizedHistory();importedSummary();applyImportedHistory();refreshImportControls();
+// Supabase is the only account system. Keep only small UI controls in this classic script.
+let account=null;
+$('toggleSignupPassword').onclick=()=>{const i=$('signupPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSignupPassword').textContent=v?'Hide':'Show'};
+$('toggleSigninPassword').onclick=()=>{const i=$('signinPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSigninPassword').textContent=v?'Hide':'Show'};
+$('toggleDeletePassword').onclick=()=>{const i=$('deletePassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleDeletePassword').textContent=v?'Hide':'Show'};
+$('startConnect').onclick=()=>{document.getElementById('onboarding').classList.remove('on');document.getElementById('connect')?.click()};
+$('skipConnect').onclick=()=>{document.getElementById('onboarding').classList.remove('on');document.querySelector('main').style.display='block';document.querySelector('nav').style.display='flex'};
+
+</script>
+
+<script>
+/* Account gate is deliberately independent of the app and Supabase scripts. */
+(function(){
+  var g=document.getElementById('onboarding');
+  var p=document.getElementById('profileStep');
+  var m=document.querySelector('main');
+  var n=document.querySelector('nav');
+  if(g){g.style.setProperty('display','block','important');g.style.setProperty('z-index','2147483647','important');}
+  if(p){p.style.setProperty('display','block','important');p.classList.add('on');}
+  if(m)m.style.setProperty('display','none','important');
+  if(n)n.style.setProperty('display','none','important');
+  var s=document.getElementById('showSignin');
+  var b=document.getElementById('backSignup');
+  function show(id){
+    document.querySelectorAll('#onboarding .step').forEach(function(x){x.classList.remove('on');x.style.setProperty('display','none','important');});
+    var target=document.getElementById(id);
+    if(target){target.classList.add('on');target.style.setProperty('display','block','important');}
+  }
+  if(s)s.addEventListener('click',function(){show('signinStep');});
+  if(b)b.addEventListener('click',function(){show('profileStep');});
+})();
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.105.0';
+import JSZip from 'https://esm.sh/jszip@3.10.1';
+const supabase = createClient('https://xmjclgvpvmaswicclfcp.supabase.co','sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17');
+window.supabase = supabase; // Share the client with classic-script Academy helpers.
+const el=id=>document.getElementById(id);
+const gateEl=el('onboarding');
+function gate(step){
+ const target=el(step);
+ if(!target||!gateEl.contains(target)){
+  console.error('WHOOP-KILLER screen not found inside account overlay:',step);
+  alert('This account screen could not be opened. Please refresh the app and try again.');
+  return;
+ }
+ // Explicitly control every step; do not rely on stale inline display styles.
+ gateEl.hidden=false;
+ gateEl.classList.add('on');
+ gateEl.style.display='block';
+ gateEl.style.visibility='visible';
+ gateEl.style.opacity='1';
+ document.querySelectorAll('#onboarding .step').forEach(x=>{
+  const active=x===target;
+  x.classList.toggle('on',active);
+  x.hidden=!active;
+  x.style.display=active?'block':'none';
+  x.style.visibility=active?'visible':'hidden';
+ });
+ const main=document.querySelector('main'),nav=document.querySelector('nav');
+ if(main)main.style.display='none';
+ if(nav)nav.style.display='none';
+ target.scrollIntoView({block:'start'});
+}
+function enter(){
+ gateEl.classList.remove('on');
+ gateEl.hidden=true;
+ gateEl.style.display='none';
+ const main=document.querySelector('main'),nav=document.querySelector('nav');
+ if(main)main.style.display='block';
+ if(nav)nav.style.display='flex';
+}
+function msg(node,text){node.textContent=text;}
+function setNoData(){data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};update();}
+function showCloudRows(rows){
+ setNoData();
+ const keys={recovery:'rec',stressScore:'stress',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
+ const ordered=rows.slice().sort((a,b)=>String(a.recorded_at||'').localeCompare(String(b.recorded_at||'')));
+ const latest={};
+ for(const row of ordered){
+  const p=row.payload||{};
+  for(const [src,dst] of Object.entries(keys))if(typeof p[src]==='number'&&Number.isFinite(p[src]))latest[dst]=p[src];
+  for(const k of ['awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime'])if(p[k]!==null&&p[k]!==undefined&&p[k]!=='')latest[k]=p[k];
+ }
+ for(const [k,n] of Object.entries(latest)){
+  if(['sleepStart','wakeTime'].includes(k))data[k]=String(n);
+  else if(['awakeMinutes','lightMinutes','deepMinutes','remMinutes'].includes(k))data[k]=formatDuration(n);
+  else data[k]=Math.round(n*10)/10;
+ }
+ const valid=Object.keys(latest).length>0;
+ if(valid)data.tag='IMPORTED DATA';
+ // Recovery is shown only when the source provides an actual recovery score.
+ // Strain is shown only when supplied by WHOOP/NOOP; it is not guessed from a short HR sample.
+ update();
+}
+function formatDuration(minutes){
+ if(typeof minutes!=='number'||!Number.isFinite(minutes))return '--';
+ const m=Math.max(0,Math.round(minutes));
+ return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
+}
+async function loadCloudData(userId){
+ const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:true}).limit(10000);
+ if(error)throw error;
+ showCloudRows(rows||[]);
+ const cloudHistory=(rows||[]).map(r=>({date:String(r.recorded_at||'').slice(0,10),...(r.payload||{})})).filter(r=>r.date);
+ renderStressHistory(cloudHistory);renderTrendCharts(cloudHistory);
+ const {data:authData,error:authError}=await supabase.auth.getUser();
+ if(authError)throw authError;
+ const user=authData.user;
+ const {data:existing,error:profileError}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
+ if(profileError)throw profileError;
+ let profile=existing;
+ // Accounts created while email confirmation was required may not yet have a profile row.
+ if(!profile){
+  const {data:created,error:createError}=await supabase.from('profiles').upsert({id:userId,full_name:user?.user_metadata?.full_name||''},{onConflict:'id'}).select('*').single();
+  if(createError)throw createError;
+  profile=created;
+ }
+ account={name:profile.full_name||'',email:user?.email||''};
+ // Sign-in and profile loading are independent from optional Academy features.
+ el('accountName').textContent=account.name||'Account connected';
+ el('accountEmail').textContent=account.email;
+ el('accountStatus').textContent='Secure cloud account · data sync enabled';
+ el('connectAccount').textContent='Account connected';
+}
+function profileFormValues(){const f=new FormData(el('createProfile'));return {full_name:String(f.get('name')||'').trim(),age:Number(f.get('age')),weight_kg:Number(f.get('weight')),height_cm:Number(f.get('height')),country:String(f.get('country')||'').trim(),region:String(f.get('location')||'').trim()};}
+el('showSignin').onclick=()=>gate('signinStep');
+el('backSignup').onclick=()=>gate('profileStep');
+el('createProfile').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||'');
+ const p=profileFormValues();const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;button.textContent='Creating account…';
+ const {data:auth,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:p.full_name},emailRedirectTo:'https://sashaznutts.github.io/app/academy/'}});
+ if(error){alert(error.message);button.disabled=false;button.textContent='Create account';return}
+ if(!auth.user){alert('Could not create account. Please try again.');button.disabled=false;button.textContent='Create account';return}
+ if(!auth.session){alert('Account created. Check your email to confirm it, then sign in.');gate('signinStep');button.disabled=false;button.textContent='Create account';return}
+ const {error:pe}=await supabase.from('profiles').upsert({id:auth.user.id,...p});
+ if(pe){alert('Account created, but profile could not be saved: '+pe.message);button.disabled=false;button.textContent='Create account';return}
+ activeUserId=auth.user.id;await loadCloudData(activeUserId);enter();button.disabled=false;button.textContent='Create account';
+};
+el('forgotPasswordButton').onclick=()=>{el('forgotPasswordForm').reset();el('forgotPasswordStatus').textContent='';gate('forgotPasswordStep')};
+el('backFromForgot').onclick=()=>gate('signinStep');
+el('forgotPasswordForm').onsubmit=async e=>{
+ e.preventDefault();const button=e.currentTarget.querySelector('button[type=submit]'),status=el('forgotPasswordStatus'),email=String(new FormData(e.currentTarget).get('email')||'').trim();
+ button.disabled=true;button.textContent='Sending…';status.textContent='';
+ try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://sashaznutts.github.io/app/'});if(error)throw error;status.textContent='If an account exists for this address, a password-reset email has been sent. Check your inbox and spam folder.';status.style.color='var(--g)';}
+ catch(err){status.textContent=err.message||'Could not send the reset email. Please try again.';status.style.color='var(--o)';}
+ finally{button.disabled=false;button.textContent='Send reset link'}
+};
+el('newPasswordForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),password=String(f.get('password')||''),confirmPassword=String(f.get('confirm')||''),button=e.currentTarget.querySelector('button[type=submit]'),status=el('newPasswordStatus');
+ if(password.length<8||password!==confirmPassword){status.textContent=password!==confirmPassword?'The passwords do not match.':'Use at least 8 characters.';status.style.color='var(--o)';return;}
+ button.disabled=true;button.textContent='Updating…';
+ try{const {error}=await supabase.auth.updateUser({password});if(error)throw error;status.textContent='Password updated. You can now sign in with your new password.';status.style.color='var(--g)';await supabase.auth.signOut();setTimeout(()=>gate('signinStep'),900);}
+ catch(err){status.textContent=err.message||'Could not update your password. Open the newest reset email and try again.';status.style.color='var(--o)';}
+ finally{button.disabled=false;button.textContent='Update password'}
+};
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){gate('newPasswordStep');}
+});
+el('signinForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),button=e.currentTarget.querySelector('button[type=submit]');
+ button.disabled=true;button.textContent='Signing in…';msg(el('signinError'),'');
+ try{
+  const {data:auth,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!auth?.user)throw new Error('Supabase did not return a signed-in user.');
+  activeUserId=auth.user.id;
+  await loadCloudData(activeUserId);
+  refreshImportControls();
+  enter();
+ }catch(error){
+  console.error('WHOOP-KILLER sign-in error:',error);
+  msg(el('signinError'),error?.message||'Sign-in failed. Please try again.');
+ }finally{
+  button.disabled=false;button.textContent='Sign in';
+ }
+};
+// Restore an existing Supabase session after refresh or returning to the app.
+(async()=>{
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(session?.user){
+   activeUserId=session.user.id;
+   await loadCloudData(activeUserId);
+   refreshImportControls();
+   enter();
+  }
+ }catch(error){console.error('Session restore failed:',error);msg(el('signinError'),'Your saved session could not be restored. Please sign in again.');}
+})();
+el('connectAccount').onclick=()=>gate('signinStep');
+el('disconnectAccount').onclick=async()=>{
+ const button=el('disconnectAccount');button.disabled=true;
+ try{
+  const {error}=await supabase.auth.signOut();if(error)throw error;
+  activeUserId=null;account=null;setNoData();
+  el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Signed out';
+  gate('signinStep');
+ }catch(error){alert('Could not log out: '+error.message)}
+ finally{button.disabled=false}
+};
+el('editAccount').onclick=async()=>{
+ const button=el('editAccount');button.disabled=true;
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();if(authError)throw authError;
+  if(!user){gate('signinStep');return}
+  activeUserId=user.id;
+  const {data:p,error}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(error)throw error;
+  const f=el('accountEditForm');
+  f.elements.name.value=p?.full_name||user.user_metadata?.full_name||'';
+  f.elements.age.value=p?.age??'';f.elements.weight.value=p?.weight_kg??'';
+  f.elements.height.value=p?.height_cm??'';f.elements.country.value=p?.country||'';
+  f.elements.location.value=p?.region||'';f.elements.email.value=user.email||'';
+  el('accountEditError').textContent='';
+  gate('accountEditStep');
+ }catch(err){alert('Could not open account details: '+err.message)}
+ finally{button.disabled=false}
+};
+el('cancelAccountEdit').onclick=()=>gateEl.classList.contains('on')?enter():null;
+el('accountEditForm').onsubmit=async ev=>{
+ ev.preventDefault();const f=ev.currentTarget,button=f.querySelector('button[type=submit]');button.disabled=true;button.textContent='Saving…';el('accountEditError').textContent='';
+ try{
+  const userResult=await supabase.auth.getUser();if(userResult.error)throw userResult.error;
+  const user=userResult.data.user;if(!user)throw new Error('Your session has expired. Please sign in again.');
+  const v=Object.fromEntries(new FormData(f).entries());
+  const profile={id:user.id,full_name:String(v.name).trim(),age:Number(v.age),weight_kg:Number(v.weight),height_cm:Number(v.height),country:String(v.country).trim(),region:String(v.location).trim()};
+  const {error}=await supabase.from('profiles').upsert(profile,{onConflict:'id'});if(error)throw error;
+  await loadCloudData(user.id);enter();
+ }catch(err){el('accountEditError').textContent='Could not save changes: '+err.message}
+ finally{button.disabled=false;button.textContent='Save changes'}
+};
+el('deleteAccount').onclick=()=>{el('deleteForm').reset();el('deleteError').textContent='';gate('deleteStep')};
+el('deleteForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||''),button=e.currentTarget.querySelector('button[type=submit]');
+ button.disabled=true;
+ try{
+  const {data:auth,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(activeUserId&&auth.user.id!==activeUserId)throw new Error('Please enter the credentials for the account currently signed in.');
+  activeUserId=auth.user.id;gate('confirmDeleteStep');
+ }catch(err){msg(el('deleteError'),err.message||'Email or password is incorrect. Nothing has been deleted.')}
+ finally{button.disabled=false}
+};
+el('confirmDelete').onclick=async()=>{
+ const button=el('confirmDelete');button.disabled=true;
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();if(authError)throw authError;
+  if(!user)throw new Error('Please sign in again before deleting your account.');
+  const {error}=await supabase.functions.invoke('delete-own-account',{method:'POST'});
+  if(error)throw error;
+  await supabase.auth.signOut();activeUserId=null;account=null;setNoData();
+  el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Account deleted';
+  alert('Your WHOOP-KILLER account has been permanently deleted.');
+  gate('profileStep');
+ }catch(err){alert('Account deletion failed: '+err.message)}
+ finally{button.disabled=false}
+};
+el('cancelDelete').onclick=()=>gate('signinStep');
+el('cancelConfirmDelete').onclick=()=>gate('signinStep');
+el('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type=submit]'),status=el('supportStatus');button.disabled=true;status.textContent='Sending securely…';try{const {data,error}=await supabase.functions.invoke('send-support-email',{body:{name:account?.name||'WHOOP-KILLER user',email:el('supportEmail').value.trim(),message:el('supportMessage').value.trim()}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Email could not be sent.');form.reset();status.textContent='Your message has been sent to WHOOP-KILLER support.';status.style.color='var(--g)';}catch(err){status.textContent=err?.message||'Could not send. Please try again later.';status.style.color='var(--o)';}finally{button.disabled=false;}};
+el('whoopFiles').onchange=async e=>{
+ const files=[...(e.target.files||[])];if(!files.length)return;
+ if(!activeUserId){alert('Sign in before importing WHOOP data.');e.target.value='';return}
+ el('importStatus').textContent='Reading WHOOP / NOOP export…';let recognized=0,uploaded=0,failed=[];
+ for(const file of files){
+  try{
+   const csvFiles=[];
+   if(/\\.zip$/i.test(file.name)||file.type==='application/zip'){
+    const archive=await JSZip.loadAsync(file);
+    for(const [path,entry] of Object.entries(archive.files)){
+     if(entry.dir||!path.toLowerCase().endsWith('.csv'))continue;
+     csvFiles.push({name:path.split('/').pop(),text:await entry.async('text')});
+    }
+   }else if(/\\.csv$/i.test(file.name)||file.type==='text/csv'){
+    csvFiles.push({name:file.name,text:await file.text()});
+   }else{
+    throw new Error('Choose a WHOOP CSV file or a NOOP ZIP export.');
+   }
+   if(!csvFiles.length)throw new Error('No CSV files were found inside this export.');
+   const payload=[];
+   for(const csv of csvFiles){
+    const parsed=parseCSV(csv.text.replace(/^\\uFEFF/,'')),headers=parsed.shift()||[],raw=parsed.filter(r=>r.some(v=>v.trim())),rows=mapRows(headers,raw,csv.name);
+    recognized+=rows.length;
+    for(const row of rows){
+     payload.push({user_id:activeUserId,recorded_at:new Date(row.date+'T12:00:00Z').toISOString(),source:/noop/i.test(file.name)?'noop_export':'whoop_csv',record_type:'daily',payload:row});
+    }
+   }
+   if(payload.length){
+    const {error}=await supabase.from('health_records').insert(payload);
+    if(error)throw error;
+    uploaded+=payload.length;
+   }
+  }catch(err){console.error(err);failed.push(file.name+': '+err.message)}
+ }
+ const {data:rows,error:loadError}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',activeUserId).order('recorded_at',{ascending:true}).limit(10000);
+ if(loadError){console.error(loadError);alert('Import finished, but cloud history could not be refreshed: '+loadError.message)}
+ else showCloudRows(rows||[]);
+ el('importStatus').textContent=uploaded?uploaded+' dated records imported from WHOOP / NOOP export(s).':'No dated metric records were found in the selected files.';
+ el('historySummary').hidden=false;
+ el('historySummary').textContent=uploaded?'Your imported records are stored in your private cloud account and sync when you sign in on another device.':'No recognized dated metrics were imported. Check that the selected export contains WHOOP physiological_cycles.csv or equivalent data.';
+ if(failed.length)alert('Some files could not be imported:\\n'+failed.join('\\n'));
+ e.target.value='';
+};
+async function getCurrentHealthUser(){
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error)throw error;
+ if(!user)throw new Error('Your session has expired. Please sign in again.');
+ activeUserId=user.id;
+ return user.id;
+}
+async function downloadHealthExport(){
+ const userId=await getCurrentHealthUser();
+ const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,source,payload').eq('user_id',userId).order('recorded_at',{ascending:true}).limit(10000);
+ if(error)throw error;
+ if(!rows||!rows.length){alert('There is no imported health data to export.');return}
+ const columns=['recorded_at','record_type','source'];
+ const payloadKeys=[...new Set(rows.flatMap(row=>Object.keys(row.payload&&typeof row.payload==='object'?row.payload:{})))].sort();
+ columns.push(...payloadKeys);
+ const csvCell=value=>{if(value===null||value===undefined)return '';const raw=typeof value==='object'?JSON.stringify(value):String(value);return '"'+raw.replace(/"/g,'""')+'"';};
+ const lines=[columns.map(csvCell).join(',')];
+ for(const row of rows){
+  const payload=row.payload&&typeof row.payload==='object'?row.payload:{};
+  lines.push(columns.map(key=>csvCell(Object.prototype.hasOwnProperty.call(row,key)?row[key]:payload[key])).join(','));
+ }
+ const blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='whoop-killer-health-data.csv';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ el('importStatus').textContent='Exported '+rows.length+' health records as CSV.';
+}
+el('removeWhoopData').onclick=async()=>{
+ const button=el('removeWhoopData');button.disabled=true;
+ try{
+  const userId=await getCurrentHealthUser();
+  if(!confirm('Remove imported WHOOP and NOOP data from your account?'))return;
+  const {data:deleted,error}=await supabase.from('health_records').delete().eq('user_id',userId).in('source',['whoop_csv','noop_export']).select('recorded_at');
+  if(error)throw error;
+  await loadCloudData(userId);
+  el('importStatus').textContent='Removed '+(deleted?.length||0)+' imported records.';
+  el('historySummary').hidden=true;
+ }catch(err){alert('Could not remove imported data: '+(err.message||err))}
+ finally{button.disabled=false}
+};
+el('deleteAllData').onclick=async()=>{
+ const button=el('deleteAllData');button.disabled=true;
+ try{
+  const userId=await getCurrentHealthUser();
+  if(!confirm('Delete ALL health records in this account? This cannot be undone.'))return;
+  const {data:deleted,error}=await supabase.from('health_records').delete().eq('user_id',userId).select('recorded_at');
+  if(error)throw error;
+  await loadCloudData(userId);
+  el('importStatus').textContent='Deleted '+(deleted?.length||0)+' health records. Your account is unchanged.';
+  el('historySummary').hidden=true;
+ }catch(err){alert('Could not delete all data: '+(err.message||err))}
+ finally{button.disabled=false}
+};
+el('exportWhoop').onclick=async()=>{
+ const button=el('exportWhoop');button.disabled=true;button.textContent='Exporting…';
+ try{await downloadHealthExport()}
+ catch(err){alert('Export failed: '+(err.message||err))}
+ finally{button.disabled=false;button.textContent='Export data'}
+};
+el('noWhoopData').onclick=()=>{el('importStatus').textContent='No past WHOOP data added. You can import a CSV later.';};
+
+
+/* Academy is exclusive to this duplicated app. */
+const academyStyle=document.createElement('style');
+academyStyle.textContent='#academyPanel{padding-bottom:30px}#academyPanel .academy-card{background:#161a17;border:1px solid #252b26;border-radius:16px;padding:15px;margin:12px 0}#academyPanel input,#academyPanel button{font:inherit;border:0;border-radius:10px;padding:12px}#academyPanel input{box-sizing:border-box;width:100%;background:#202521;color:#fff;border:1px solid #303832}#academyPanel button{background:#34e055;color:#000;font-weight:800;cursor:pointer}#academyPanel button.secondary{background:#252b26;color:#fff}#academyPanel button.member{display:block;width:100%;text-align:left;background:#202521;color:#fff;margin:7px 0}#academyPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#c5d0c7}#academyPanel .muted{color:#8b908c;font-size:13px}#academyPanel .member-data{border-top:1px solid #303832;margin-top:12px;padding-top:10px}nav{overflow-x:auto;justify-content:flex-start}nav button{flex:0 0 62px}';
+document.head.append(academyStyle);
+const academySection=document.createElement('section');
+academySection.id='Academy';
+academySection.innerHTML='<div id="academyPanel"><h1>Academy</h1><p class="sub">Invite athletes and review the health data they share with your academy.</p><div id="academyContent" class="academy-card">Loading academy…</div></div>';
+document.querySelector('main').append(academySection);
+const academyNav=document.createElement('button');
+academyNav.dataset.t='Academy';academyNav.textContent='Academy';
+document.querySelector('nav').append(academyNav);
+academyNav.onclick=()=>{show('Academy');refreshAcademy();};
+const academyEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let academyBusy=false;
+async function refreshAcademy(){
+ const host=el('academyContent');
+ if(academyBusy)return;
+ academyBusy=true;host.textContent='Loading academy…';
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(authError)throw authError;
+  if(!user){host.innerHTML='<p>Sign in to manage or join an academy.</p>';return;}
+  activeUserId=user.id;
+  const inviteToken=new URLSearchParams(location.search).get('invite');
+  if(inviteToken){
+   const consent=confirm('Join this academy? By joining, you explicitly allow its authorised coaches and administrators to view your profile and all health records stored in WHOOP-KILLER. Continue only if you agree.');
+   if(consent){
+    const {data:joined,error}=await supabase.rpc('accept_academy_invite',{p_token:inviteToken});
+    if(error)throw error;
+    history.replaceState(null,'',location.pathname);
+    alert('You joined '+joined+'. Your academy staff can now view the health records in your account.');
+   }else{history.replaceState(null,'',location.pathname);}
+  }
+  const {data:memberships,error}=await supabase.from('academy_memberships').select('academy_id,role,academies(name,season_start,season_end)').eq('user_id',user.id);
+  if(error)throw error;
+  if(!memberships?.length){
+   host.innerHTML='<h2>Create your academy</h2><p class="muted">Create an academy, then generate an invite link for athletes. Athletes must sign in and explicitly agree before their data becomes visible to academy staff.</p><input id="academyNameInput" maxlength="120" placeholder="Academy name"><button id="academyCreateBtn" style="width:100%;margin-top:10px">Create academy</button><p class="muted" id="academyCreateStatus"></p>';
+   el('academyCreateBtn').onclick=async()=>{
+    const name=el('academyNameInput').value.trim(),status=el('academyCreateStatus'),btn=el('academyCreateBtn');
+    if(!name){status.textContent='Enter an academy name.';return;}
+    btn.disabled=true;status.textContent='Creating…';
+    try{const {error}=await supabase.rpc('create_academy',{p_name:name});if(error)throw error;status.textContent='Academy created.';await refreshAcademy();}
+    catch(e){status.textContent=e.message||'Could not create academy.';}
+    finally{btn.disabled=false;}
+   };
+   return;
+  }
+  const staffRoles=['coach','admin','master_admin'];let html='';
+  for(const m of memberships){
+   const isStaff=staffRoles.includes(m.role);
+   html+='<div class="academy-card"><h2>'+academyEscape(m.academies?.name||'Academy')+'</h2><p class="muted">Your role: '+academyEscape(m.role)+' · Season '+academyEscape(m.academies?.season_start||'')+' to '+academyEscape(m.academies?.season_end||'')+'</p>';
+   if(isStaff)html+='<button data-create-invite="'+academyEscape(m.academy_id)+'" style="width:100%">＋ Create athlete invite link</button><p class="muted" id="inviteStatus-'+academyEscape(m.academy_id)+'">Invite links expire after 14 days.</p><h3>Members and health data</h3><div id="academyMembers-'+academyEscape(m.academy_id)+'">Loading members…</div>';
+   else html+='<p>You are a member of this academy. Your authorised academy staff can view the health records stored in your WHOOP-KILLER account. You can leave the academy by contacting its administrator.</p>';
+   html+='</div>';
+  }
+  host.innerHTML=html;
+  for(const m of memberships){
+   if(!staffRoles.includes(m.role))continue;
+   const inviteButton=host.querySelector('[data-create-invite="'+m.academy_id+'"]');
+   inviteButton.onclick=async()=>{
+    const status=el('inviteStatus-'+m.academy_id);inviteButton.disabled=true;status.textContent='Creating secure invite…';
+    try{
+     const {data:token,error}=await supabase.rpc('create_academy_invite',{p_academy_id:m.academy_id,p_expires_days:14});
+     if(error)throw error;
+     const link=location.origin+location.pathname+'?invite='+encodeURIComponent(token);
+     status.innerHTML='Invite link (valid 14 days):<br><input readonly value="'+academyEscape(link)+'" style="margin:8px 0"><button class="secondary" id="copyAcademyInvite">Copy invite link</button>';
+     el('copyAcademyInvite').onclick=async()=>{try{await navigator.clipboard.writeText(link);status.querySelector('button').textContent='Copied';}catch(e){prompt('Copy this invite link:',link);}};
+    }catch(e){status.textContent=e.message||'Could not create invite link.';}
+    finally{inviteButton.disabled=false;}
+   };
+   const memberHost=el('academyMembers-'+m.academy_id);
+   const {data:people,error:peopleError}=await supabase.rpc('get_academy_directory',{p_academy_id:m.academy_id});
+   if(peopleError){memberHost.textContent='Could not load members: '+peopleError.message;continue;}
+   const athletes=(people||[]).filter(p=>p.role==='athlete');
+   if(!athletes.length){memberHost.innerHTML='<p class="muted">No athletes have joined yet.</p>';continue;}
+   memberHost.innerHTML=athletes.map(p=>'<button class="member" data-athlete="'+academyEscape(p.user_id)+'">'+academyEscape(p.full_name||'Unnamed athlete')+' · '+academyEscape([p.region,p.country].filter(Boolean).join(', '))+'</button><div class="member-data" id="athlete-'+academyEscape(p.user_id)+'" hidden></div>').join('');
+   for(const p of athletes){
+    const button=memberHost.querySelector('[data-athlete="'+p.user_id+'"]');
+    button.onclick=async()=>{
+     const panel=el('athlete-'+p.user_id);
+     if(!panel.hidden){panel.hidden=true;return;}
+     panel.hidden=false;panel.textContent='Loading all shared health records…';
+     try{
+      const {data:records,error}=await supabase.from('health_records').select('recorded_at,source,record_type,payload').eq('user_id',p.user_id).order('recorded_at',{ascending:false}).limit(10000);
+      if(error)throw error;
+      if(!records?.length){panel.innerHTML='<p class="muted">No health records have been uploaded to this account yet.</p>';return;}
+      panel.innerHTML='<p><b>'+records.length+' health records</b></p>'+records.map(r=>'<div class="academy-card"><b>'+academyEscape(r.recorded_at||'Undated')+'</b><p class="muted">'+academyEscape(r.source||'')+' · '+academyEscape(r.record_type||'')+'</p><pre>'+academyEscape(JSON.stringify(r.payload,null,2))+'</pre></div>').join('');
+     }catch(e){panel.textContent='Could not load member data: '+(e.message||e);}
+    };
+   }
+  }
+ }catch(e){host.textContent='Academy error: '+(e.message||e);}
+ finally{academyBusy=false;}
+}
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(session&&['SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event))setTimeout(()=>refreshAcademy(),0);
+ if(event==='SIGNED_OUT'){const h=el('academyContent');if(h)h.textContent='Sign in to manage or join an academy.';}
+});
+
+setNoData();activeUserId=null;account=null;el('accountName').textContent='No account connected';el('accountEmail').textContent='';el('accountStatus').textContent='Secure cloud account';gate('profileStep');
+</script>
+
+</body>
+</html>
