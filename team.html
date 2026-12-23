@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team</title>
+<style>
+:root{color-scheme:dark}body{margin:auto;max-width:460px;padding:24px 18px;background:#000;color:#fff;font:15px/1.5 -apple-system,system-ui,sans-serif}
+.card{background:#161a17;border-radius:16px;padding:14px;margin:10px 0;overflow-x:auto}
+input,button{box-sizing:border-box;width:100%;padding:13px;margin:6px 0;border:0;border-radius:12px;font:inherit;background:#262b27;color:#fff}
+button{background:#34e055;color:#000;font-weight:800}button.alt{background:#262b27;color:#fff;text-align:left}
+td,th{padding:4px 8px;white-space:nowrap;text-align:left}a{color:#34e055}
+.pod{display:flex;align-items:flex-end;gap:8px;text-align:center}.pod div{flex:1;border-radius:12px 12px 0 0;color:#000;font-weight:800;padding:8px}
+</style>
+<body><a href="./">← Back to the app</a><div id="app">Loading…</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+const sb=createClient('https://xmjclgvpvmaswicclfcp.supabase.co','sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17');
+const app=document.getElementById('app'), here=location.origin+location.pathname;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'--').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const invite=new URLSearchParams(location.search).get('invite');
+if(invite)localStorage.setItem('invite',invite);
+let recovering=location.hash.includes('type=recovery');
+
+function login(msg=''){
+ app.innerHTML=`<h1>Sign in</h1><p>${esc(msg||'Use the same account as in the app.')}</p><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button id="in">Sign in</button><button class="alt" id="up">Create account</button><button class="alt" id="fg">Forgot password?</button>`;
+ const c=()=>({email:$('em').value.trim(),password:$('pw').value});
+ $('in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword(c());error?login(error.message):home()};
+ $('up').onclick=async()=>{const {data,error}=await sb.auth.signUp({...c(),options:{emailRedirectTo:here}});if(error)return login(error.message);data.session?home():login('Check your email to confirm your account.')};
+ $('fg').onclick=async()=>{if(!$('em').value)return login('Type your email, then tap Forgot password.');const {error}=await sb.auth.resetPasswordForEmail($('em').value.trim(),{redirectTo:here});login(error?error.message:'If that account exists, a reset link is on its way.')};
+}
+function newPassword(msg=''){
+ app.innerHTML=`<h1>New password</h1><p>${esc(msg)}</p><input id="np" type="password" placeholder="At least 8 characters"><button id="sv">Save</button>`;
+ $('sv').onclick=async()=>{if($('np').value.length<8)return newPassword('Too short.');const {error}=await sb.auth.updateUser({password:$('np').value});if(error)return newPassword(error.message);recovering=false;history.replaceState(null,'',here);home()};
+}
+sb.auth.onAuthStateChange(e=>{if(e==='PASSWORD_RECOVERY'){recovering=true;setTimeout(newPassword)}});
+
+async function home(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(recovering&&session)return newPassword();
+ if(!session)return login();
+ const token=localStorage.getItem('invite');
+ if(token){
+  if(confirm('Join this academy? Your coach will see your sleep and health data. If you are under 18, ask a parent first.')){
+   const {error}=await sb.rpc('accept_academy_invite',{p_token:token});if(error)alert(error.message);
+  }
+  localStorage.removeItem('invite');
+ }
+ const {data:ms,error}=await sb.from('academy_memberships').select('academy_id,role,academies(name,season_end)').eq('user_id',session.user.id);
+ if(error)return app.textContent=error.message;
+ app.innerHTML=ms.length?'':'<h1>No academy yet</h1><p>Open the invite link your coach sends you.</p>';
+ for(const m of ms)await academy(m);
+ const out=document.createElement('button');out.className='alt';out.textContent='Sign out';out.onclick=async()=>{await sb.auth.signOut();login()};app.append(out);
+}
+
+async function academy(m){
+ const box=document.createElement('div');app.append(box);
+ const id=m.academy_id, staff=m.role!=='athlete', ended=new Date(m.academies.season_end+'T23:59:59')<new Date();
+ const {data:rows,error}=await sb.rpc('academy_leaderboard',{p_academy:id});
+ if(error)return box.textContent=error.message;
+ const last=rows.filter(r=>r.week_end===rows[0]?.week_end);
+ const total={};rows.forEach(r=>{(total[r.user_id]??={n:r.full_name,p:0}).p+=r.points});
+ const table=Object.values(total).sort((a,b)=>b.p-a.p);
+ const step=(r,h,col,medal)=>r?`<div style="height:${h}px;background:${col}">${medal}<br>${esc(r.full_name)}<br>${r.score}</div>`:'<div></div>';
+ box.innerHTML=`<h1>${esc(m.academies.name)}</h1><h3>Last Friday's sleep podium</h3>`+
+  (last.length?`<div class="pod">${step(last[1],95,'#cfd4da','🥈')}${step(last[0],125,'#ffd23f','🥇')}${step(last[2],75,'#d98c4a','🥉')}</div>`:'<p>No results yet. New results appear Fridays at 6 PM (Paris time).</p>')+
+  `<h3>${ended?'Season winner: '+esc(table[0]?.n):'Season points'}</h3><div class="card">${table.map((t,i)=>`${i+1}. ${esc(t.n)}: <b>${t.p}</b>`).join('<br>')||'No points yet'}<p>Season ends ${esc(m.academies.season_end)}. Gold 5, silver 3, bronze 1. At least 3 nights a week to rank.</p></div>`;
+ if(!staff)return;
+ const b=document.createElement('button');b.textContent='Create invite link';
+ b.onclick=async()=>{const {data,error}=await sb.rpc('create_academy_invite',{p_academy_id:id,p_expires_days:14});if(error)return alert(error.message);const url=here+'?invite='+data;navigator.share?navigator.share({title:'Join my academy',url}).catch(()=>{}):prompt('Send this link to your athlete',url)};
+ box.append(b);
+ const {data:people}=await sb.rpc('get_academy_directory',{p_academy_id:id});
+ box.insertAdjacentHTML('beforeend','<h3>Athletes</h3>');
+ for(const p of (people||[]).filter(p=>p.role==='athlete')){
+  const a=document.createElement('button'), d=document.createElement('div');a.className='alt';a.textContent=p.full_name||'Unnamed athlete';d.className='card';d.hidden=true;box.append(a,d);
+  a.onclick=async()=>{
+   d.hidden=!d.hidden;if(d.hidden)return;
+   const {data,error}=await sb.from('health_records').select('payload,recorded_at').eq('user_id',p.user_id).order('recorded_at',{ascending:false}).limit(60);
+   if(error)return d.textContent=error.message;
+   const keys=[...new Set(data.flatMap(r=>Object.keys(r.payload).filter(k=>r.payload[k]!=null)))];
+   d.innerHTML=data.length?`<table><tr>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr>${data.map(r=>`<tr>${keys.map(k=>`<td>${esc(r.payload[k])}</td>`).join('')}</tr>`).join('')}</table>`:'No data uploaded yet.';
+  };
+ }
+}
+home();
+</script>
+</body>
+</html>
