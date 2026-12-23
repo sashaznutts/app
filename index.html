@@ -50,7 +50,7 @@ page('Today',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',
 page('Sleep','Your sleep performance and rest',
  `<div class="card hero">${icon('Sleep')}${v('sleep','')}<small>HOURS OF SLEEP</small></div><h2>Sleep performance</h2>${bar('Sleep goal','score')}<br>`+
  grid(tile('steps','SLEEP SCORE','score','%'),tile('rest','REST','rest','hours'))+
- `<h2>Sleep stages</h2><div class="card"><div class="row"><span>Awake</span><b data-k="awake">--</b></div><div class="row"><span>Light sleep</span><b data-k="light">--</b></div><div class="row"><span>Deep sleep</span><b data-k="deep">--</b></div><div class="row"><span>REM sleep</span><b data-k="rem">--</b></div><div class="row"><span>Sleep start</span><b data-k="sleepStart">--</b></div><div class="row"><span>Wake time</span><b data-k="wakeTime">--</b></div><p class="dim">Stage durations and times will appear when a connected source supplies sleep-stage records. They are not inferred from heart rate alone.</p></div>`)+
+ `<h2>Sleep stages</h2><div class="card"><div class="row"><span>Awake</span><b data-k="awakeMinutes">--</b></div><div class="row"><span>Light sleep</span><b data-k="lightMinutes">--</b></div><div class="row"><span>Deep sleep</span><b data-k="deepMinutes">--</b></div><div class="row"><span>REM sleep</span><b data-k="remMinutes">--</b></div><div class="row"><span>Sleep start</span><b data-k="sleepStart">--</b></div><div class="row"><span>Wake time</span><b data-k="wakeTime">--</b></div><p class="dim">Sleep stages and times appear only when your imported WHOOP/NOOP file contains those records. Heart rate alone cannot identify sleep stages.</p></div>`)+
 page('Recovery','Understand how your body is recovering',
  `<div class="card hero"><small>RECOVERY SCORE</small><div class="val" style="color:var(--g)"><span data-k="rec"></span>%</div>${bar('Recovery','rec')}</div><h2>Body metrics</h2>`+grid(hrv,rhr)+
  `<h2>Rest</h2>${tile('rest','REST DURATION','rest','hours')}<h2>Stress check-in</h2><div class="card"><div class="row"><span>How stressed do you feel?</span><span style="color:var(--g)"><span id="sv">5</span>/10</span></div><input id="slider" type="range" min="0" max="10" value="5"><div class="row dim"><span>Relaxed</span><span>Very stressed</span></div><button class="go" id="saveStress">Save stress check-in</button></div>`)+
@@ -64,7 +64,7 @@ let activeUserId=null;const scopedKey=k=>activeUserId?'wk_user_'+activeUserId+'_
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(scopedKey(k)))??d}catch(e){return d}};
 const save=(k,x)=>{try{localStorage.setItem(scopedKey(k),JSON.stringify(x))}catch(e){}};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-let data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};
+let data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
 let history=load('history',[]), bucket=[], start=0, diffs=[], last=null, device;
 
 function update(){
@@ -83,10 +83,8 @@ $('slider').oninput=e=>$('sv').textContent=e.target.value;
 $('saveStress').onclick=()=>{save('stress',+$('slider').value);data.stress=$('slider').value+'/10';update();$('saveStress').textContent='Saved'};
 
 function totals(){
- const day=history.filter(p=>p[0]>=new Date().setHours(0,0,0,0));
- const load_=day.reduce((s,p)=>s+Math.max(0,Math.min(5,Math.floor(p[1]/19)-4)),0);
- data.strain=(21*(1-Math.exp(-load_/150))).toFixed(1);
- if(day.length>=5)data.rhr=Math.round(avg(day.map(p=>p[1]).sort((a,b)=>a-b).slice(0,5)));
+ // Heart-rate samples alone are not sufficient to calculate WHOOP strain or resting HR.
+ // Keep those metrics blank unless a trusted data source provides them.
 }
 const say=t=>$('status').textContent=t;
 $('connect').onclick=async()=>{
@@ -133,14 +131,7 @@ let me=load('me',{age:30,kg:70,sex:'m'});
 // cannot reliably identify sleep stages or calculate a clinical recovery score.
 
 const baseTotals=totals;
-totals=function(){
- baseTotals();
- const day=history.filter(p=>p[0]>=new Date().setHours(0,0,0,0));
- data.kcal=Math.round(day.reduce((s,[,hr])=>hr<90?s:s+Math.max(0,me.sex==='m'?-55.0969+.6309*hr+.1988*me.kg+.2017*me.age:-20.4022+.4472*hr-.1263*me.kg+.074*me.age)/4.184,0));
- const n=load('nights',[]).at(-1);
- for(const k of ['sleep','score','rest','rec'])data[k]=n&&Date.now()-n.t<864e5?n[k]:'--';
- data.vo2=data.rhr==='--'?'--':Math.round(15.3*(220-me.age)/data.rhr);
-};
+totals=function(){ baseTotals(); };
 let batt, hooked;
 async function again(){
  try{
@@ -207,14 +198,22 @@ function mapRows(headers,rows,file){
  const respI=findCol(headers,['respiratory_rate_rpm','respiratory rate (rpm)','respiratory rate']);
  const tempI=findCol(headers,['skin_temperature_deviation_c','skin temperature deviation','skin temp deviation']);
  const workoutI=findCol(headers,['activity name','sport','workout name','activity']);
+ const awakeI=findCol(headers,['awake duration (min)','awake time (min)','awake duration','awake']);
+ const lightI=findCol(headers,['light sleep duration (min)','light sleep (min)','light sleep duration','light sleep']);
+ const deepI=findCol(headers,['deep sleep duration (min)','slow wave sleep duration (min)','deep sleep (min)','deep sleep duration','deep sleep']);
+ const remI=findCol(headers,['rem sleep duration (min)','rem duration (min)','rem sleep (min)','rem sleep duration','rem sleep']);
+ const sleepStartI=findCol(headers,['sleep onset','sleep start time','sleep start','bedtime']);
+ const wakeI=findCol(headers,['wake time','sleep end time','final wake time','wakeup time']);
  const out=[];
  for(const row of rows){
   const date=dateValue(row[dateI]);if(!date)continue;
   const get=i=>i<0?null:number(row[i]);
   let sleep=get(sleepI);if(sleep!=null&&sleep>30)sleep=+(sleep/60).toFixed(2);
   const rec=get(recI),strain=get(strainI),hrv=get(hrvI),rhr=get(rhrI),cal=get(calI),steps=get(stepsI),score=get(sleepScoreI);
-  if([rec,strain,hrv,rhr,sleep,cal,steps,score].every(x=>x==null))continue;
-  out.push({date,recovery:rec,strain,hrv,rhr,sleepHours:sleep,sleepScore:score,calories:cal,steps,spo2:get(spo2I),respiratoryRate:get(respI),skinTempDeviation:get(tempI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
+  const awake=get(awakeI),light=get(lightI),deep=get(deepI),rem=get(remI);
+  const sleepStart=sleepStartI<0?null:(row[sleepStartI]||null),wakeTime=wakeI<0?null:(row[wakeI]||null);
+  if([rec,strain,hrv,rhr,sleep,cal,steps,score,awake,light,deep,rem].every(x=>x==null)&&!sleepStart&&!wakeTime)continue;
+  out.push({date,recovery:rec,strain,hrv,rhr,sleepHours:sleep,sleepScore:score,awakeMinutes:awake,lightMinutes:light,deepMinutes:deep,remMinutes:rem,sleepStart,wakeTime,calories:cal,steps,spo2:get(spo2I),respiratoryRate:get(respI),skinTempDeviation:get(tempI),workout:workoutI<0?null:(row[workoutI]||null),source:file});
  }
  return out;
 }
@@ -228,7 +227,7 @@ function rebuildNormalizedHistory(){
 function applyImportedHistory(){
  const rows=rebuildNormalizedHistory();if(!rows.length)return;
  const byDate={};
- for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','strain','hrv','rhr','sleepHours','sleepScore','calories','steps','spo2','respiratoryRate','skinTempDeviation'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
+ for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','strain','hrv','rhr','sleepHours','sleepScore','awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime','calories','steps','spo2','respiratoryRate','skinTempDeviation'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
  const sorted=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
  const latest=k=>{for(let i=sorted.length-1;i>=0;i--)if(typeof sorted[i][k]==='number')return sorted[i][k];return null};
  const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',rest:'sleepHours',score:'sleepScore',kcal:'calories',steps:'steps',spo2:'spo2',resp:'respiratoryRate',skinTemp:'skinTempDeviation'};
@@ -288,7 +287,7 @@ function showGate(id){gate.classList.add('on');document.querySelector('main').st
 function finishSetup(){gate.classList.remove('on');document.querySelector('main').style.display='';document.querySelector('nav').style.display=''}
 let account=null,editingAccount=false;
 function refreshAccount(){account=activeUserId?load(profileKey,null):null;$('accountName').textContent=account?.name||'No account connected';$('accountEmail').textContent=account?.email||'';$('accountStatus').textContent=account?'Signed in on this device':'You are signed out';$('connectAccount').textContent=account?'Account connected':'Sign in to your account'}
-function activateAccount(email){activeUserId=email.toLowerCase();const p=loadAuth()[activeUserId].profile;me={age:p.age,kg:p.weight,sex:'m'};save(profileKey,p);save('me',me);data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};history=load('history',[]);rebuildNormalizedHistory();importedSummary();applyImportedHistory();update();refreshAccount();refreshImportControls();finishSetup()}
+function activateAccount(email){activeUserId=email.toLowerCase();const p=loadAuth()[activeUserId].profile;me={age:p.age,kg:p.weight,sex:'m'};save(profileKey,p);save('me',me);data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};history=load('history',[]);rebuildNormalizedHistory();importedSummary();applyImportedHistory();update();refreshAccount();refreshImportControls();finishSetup()}
 $('createProfile').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),a=loadAuth();const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email};if(editingAccount){if(!activeUserId||!a[activeUserId])return;if(email!==activeUserId&&a[email]){alert('That email is already used by another account.');return}const entry=a[activeUserId];delete a[activeUserId];entry.profile=p;if(password){entry.passwordHash=await passwordHash(password)}a[email]=entry;saveAuth(a);activeUserId=email;save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});editingAccount=false;refreshAccount();refreshImportControls();finishSetup();return}if(a[email]){alert('An account with this email already exists. Please sign in.');showGate('signinStep');return}a[email]={profile:p,passwordHash:await passwordHash(password),createdAt:new Date().toISOString()};saveAuth(a);activateAccount(email)};
 $('signinForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(String(f.get('password')))){$('signinError').textContent='Email or password is incorrect.';return}activateAccount(email)};
 $('showSignin').onclick=()=>showGate('signinStep');$('backSignup').onclick=()=>showGate('profileStep');
@@ -379,10 +378,26 @@ function showCloudRows(rows){
  const keys={recovery:'rec',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
  const ordered=rows.slice().sort((a,b)=>String(a.recorded_at||'').localeCompare(String(b.recorded_at||'')));
  const latest={};
- for(const row of ordered){const p=row.payload||{};for(const [src,dst] of Object.entries(keys))if(typeof p[src]==='number'&&Number.isFinite(p[src]))latest[dst]=p[src];}
- for(const [k,n] of Object.entries(latest))data[k]=Math.round(n*10)/10;
- if(Object.keys(latest).length)data.tag='IMPORTED DATA';
+ for(const row of ordered){
+  const p=row.payload||{};
+  for(const [src,dst] of Object.entries(keys))if(typeof p[src]==='number'&&Number.isFinite(p[src]))latest[dst]=p[src];
+  for(const k of ['awakeMinutes','lightMinutes','deepMinutes','remMinutes','sleepStart','wakeTime'])if(p[k]!==null&&p[k]!==undefined&&p[k]!=='')latest[k]=p[k];
+ }
+ for(const [k,n] of Object.entries(latest)){
+  if(['sleepStart','wakeTime'].includes(k))data[k]=String(n);
+  else if(['awakeMinutes','lightMinutes','deepMinutes','remMinutes'].includes(k))data[k]=formatDuration(n);
+  else data[k]=Math.round(n*10)/10;
+ }
+ const valid=Object.keys(latest).length>0;
+ if(valid)data.tag='IMPORTED DATA';
+ // Recovery is shown only when the source provides an actual recovery score.
+ // Strain is shown only when supplied by WHOOP/NOOP; it is not guessed from a short HR sample.
  update();
+}
+function formatDuration(minutes){
+ if(typeof minutes!=='number'||!Number.isFinite(minutes))return '--';
+ const m=Math.max(0,Math.round(minutes));
+ return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
 }
 async function loadCloudData(userId){
  const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:true}).limit(10000);
