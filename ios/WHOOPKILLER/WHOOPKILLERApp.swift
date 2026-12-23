@@ -1,210 +1,526 @@
 import SwiftUI
-import WebKit
 import CoreBluetooth
+import Security
+
+private enum AppConfig {
+    static let supabaseURL = URL(string: "https://xmjclgvpvmaswicclfcp.supabase.co")!
+    static let publishableKey = "sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17"
+}
+
+private struct AuthUser: Codable {
+    let id: UUID
+    let email: String?
+}
+
+private struct AuthEnvelope: Decodable {
+    let access_token: String?
+    let refresh_token: String?
+    let user: AuthUser?
+}
+
+private struct AuthSession: Codable {
+    let accessToken: String
+    let refreshToken: String
+    let user: AuthUser
+}
+
+private struct Profile: Codable {
+    let id: UUID
+    var full_name: String?
+    var age: Int?
+    var weight_kg: Double?
+    var height_cm: Double?
+    var country: String?
+    var region: String?
+}
+
+private struct HealthRecord: Decodable, Identifiable {
+    let recorded_at: String
+    let payload: [String: JSONValue]
+    var id: String { recorded_at }
+}
+
+private enum JSONValue: Decodable {
+    case number(Double), string(String), bool(Bool), object, null
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let v = try? c.decode(Double.self) { self = .number(v) }
+        else if let v = try? c.decode(String.self) { self = .string(v) }
+        else if let v = try? c.decode(Bool.self) { self = .bool(v) }
+        else { self = .object }
+    }
+
+    var number: Double? {
+        if case .number(let n) = self { return n }
+        return nil
+    }
+    var text: String? {
+        switch self {
+        case .string(let s): return s
+        case .number(let n): return n.rounded() == n ? String(Int(n)) : String(format: "%.1f", n)
+        default: return nil
+        }
+    }
+}
+
+private enum KeychainStore {
+    static let service = "com.sashaznutts.whoopkiller.session"
+    static func save(_ data: Data) {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service]
+        SecItemDelete(query as CFDictionary)
+        var item = query
+        item[kSecValueData as String] = data
+        SecItemAdd(item as CFDictionary, nil)
+    }
+    static func load() -> Data? {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
+        return result as? Data
+    }
+    static func clear() {
+        SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service] as CFDictionary)
+    }
+}
+
+@MainActor
+final class AppStore: ObservableObject {
+    @Published var session: AuthSession?
+    @Published var profile: Profile?
+    @Published var records: [HealthRecord] = []
+    @Published var isLoading = false
+    @Published var message: String?
+
+    init() {
+        if let data = KeychainStore.load(), let saved = try? JSONDecoder().decode(AuthSession.self, from: data) {
+            session = saved
+            Task { await reload() }
+        }
+    }
+
+    func signIn(email: String, password: String) async {
+        isLoading = true
+        message = nil
+        defer { isLoading = false }
+        do {
+            let body = try JSONSerialization.data(withJSONObject: ["email": email, "password": password])
+            let auth: AuthEnvelope = try await request("auth/v1/token?grant_type=password", method: "POST", body: body)
+            try install(auth)
+            await reload()
+        } catch { message = error.localizedDescription }
+    }
+
+    func signUp(name: String, email: String, password: String) async {
+        isLoading = true
+        message = nil
+        defer { isLoading = false }
+        do {
+            let body = try JSONSerialization.data(withJSONObject: [
+                "email": email, "password": password,
+                "data": ["full_name": name]
+            ])
+            let auth: AuthEnvelope = try await request("auth/v1/signup", method: "POST", body: body)
+            guard auth.access_token != nil, auth.refresh_token != nil, auth.user != nil else {
+                message = "Account created. Check your email to confirm it, then sign in."
+                return
+            }
+            try install(auth)
+            await saveProfile(Profile(id: auth.user!.id, full_name: name, age: nil, weight_kg: nil, height_cm: nil, country: nil, region: nil))
+            await reload()
+        } catch { message = error.localizedDescription }
+    }
+
+    func signOut() {
+        session = nil
+        profile = nil
+        records = []
+        KeychainStore.clear()
+    }
+
+    func reload() async {
+        guard let session else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let id = session.user.id.uuidString
+            let profiles: [Profile] = try await request("rest/v1/profiles?id=eq.\(id)&select=*", token: session.accessToken)
+            if let found = profiles.first { profile = found }
+            else {
+                let minimal = Profile(id: session.user.id, full_name: nil, age: nil, weight_kg: nil, height_cm: nil, country: nil, region: nil)
+                await saveProfile(minimal)
+            }
+            records = try await request("rest/v1/health_records?user_id=eq.\(id)&select=recorded_at,payload&order=recorded_at.desc&limit=1000", token: session.accessToken)
+        } catch {
+            message = error.localizedDescription
+            if error.localizedDescription.contains("401") { signOut() }
+        }
+    }
+
+    private func install(_ auth: AuthEnvelope) throws {
+        guard let access = auth.access_token, let refresh = auth.refresh_token, let user = auth.user else {
+            throw NSError(domain: "WHOOP-KILLER", code: 1, userInfo: [NSLocalizedDescriptionKey: "Supabase did not return a session. Check your email confirmation settings."])
+        }
+        let value = AuthSession(accessToken: access, refreshToken: refresh, user: user)
+        session = value
+        if let data = try? JSONEncoder().encode(value) { KeychainStore.save(data) }
+    }
+
+    private func saveProfile(_ value: Profile) async {
+        guard let token = session?.accessToken else { return }
+        do {
+            let data = try JSONEncoder().encode(value)
+            let _: [Profile] = try await request("rest/v1/profiles?on_conflict=id", method: "POST", body: data, token: token, prefer: "resolution=merge-duplicates,return=representation")
+            profile = value
+        } catch { message = error.localizedDescription }
+    }
+
+    private func request<T: Decodable>(_ path: String, method: String = "GET", body: Data? = nil, token: String? = nil, prefer: String? = nil) async throws -> T {
+        var request = URLRequest(url: AppConfig.supabaseURL.appendingPathComponent(path))
+        request.httpMethod = method
+        request.httpBody = body
+        request.setValue(AppConfig.publishableKey, forHTTPHeaderField: "apikey")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let prefer { request.setValue(prefer, forHTTPHeaderField: "Prefer") }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard (200...299).contains(http.statusCode) else {
+            let detail = String(data: data, encoding: .utf8) ?? "Request failed"
+            throw NSError(domain: "WHOOP-KILLER", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Supabase error (\(http.statusCode)): \(detail)"])
+        }
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    func value(_ key: String) -> String {
+        guard let v = records.first(where: { $0.payload[key] != nil })?.payload[key] else { return "--" }
+        return v.text ?? "--"
+    }
+
+    var latestDate: String {
+        guard let raw = records.first?.recorded_at else { return "No health records yet" }
+        return String(raw.prefix(10))
+    }
+}
+
+@MainActor
+final class BluetoothManager: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
+    @Published var status = "Bluetooth not connected"
+    @Published var heartRate: Int?
+    @Published var isConnected = false
+    private var central: CBCentralManager!
+    private var peripheral: CBPeripheral?
+
+    override init() {
+        super.init()
+        central = CBCentralManager(delegate: nil, queue: .main)
+        central.delegate = self
+    }
+
+    func connect() {
+        guard central.state == .poweredOn else {
+            status = "Turn on Bluetooth in iPhone Settings."
+            return
+        }
+        status = "Searching for compatible devices…"
+        central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in
+            guard let self, self.central.isScanning, self.peripheral == nil else { return }
+            self.central.stopScan()
+            self.status = "No compatible device found. WHOOP-specific Bluetooth support may be required."
+        }
+    }
+
+    func disconnect() {
+        if let peripheral { central.cancelPeripheralConnection(peripheral) }
+        isConnected = false
+        heartRate = nil
+        status = "Disconnected"
+    }
+
+    func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        if central.state == .poweredOn { status = "Bluetooth ready" }
+        else if central.state == .poweredOff { status = "Bluetooth is switched off" }
+        else if central.state == .unauthorized { status = "Bluetooth permission is denied" }
+        else { status = "Bluetooth is unavailable" }
+    }
+
+    func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String : Any], rssi RSSI: NSNumber) {
+        let name = peripheral.name ?? advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? ""
+        let services = advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []
+        guard name.localizedCaseInsensitiveContains("WHOOP") || services.contains(CBUUID(string: "180D")) else { return }
+        self.peripheral = peripheral
+        central.stopScan()
+        status = "Found \(name.isEmpty ? "sensor" : name). Connecting…"
+        central.connect(peripheral, options: nil)
+    }
+
+    func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        isConnected = true
+        status = "Connected. Checking supported services…"
+        peripheral.delegate = self
+        peripheral.discoverServices([CBUUID(string: "180D")])
+    }
+
+    func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
+        isConnected = false
+        status = error?.localizedDescription ?? "Connection failed"
+    }
+
+    func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        isConnected = false
+        heartRate = nil
+        status = "Disconnected"
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        guard error == nil, let service = peripheral.services?.first(where: { $0.uuid == CBUUID(string: "180D") }) else {
+            status = "Connected, but no standard heart-rate service was exposed."
+            return
+        }
+        peripheral.discoverCharacteristics([CBUUID(string: "2A37")], for: service)
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+        guard error == nil, let characteristic = service.characteristics?.first(where: { $0.uuid == CBUUID(string: "2A37") }) else {
+            status = "No standard heart-rate measurement was exposed."
+            return
+        }
+        peripheral.setNotifyValue(true, for: characteristic)
+        status = "Connected. Waiting for heart rate…"
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
+        guard error == nil, let bytes = characteristic.value, bytes.count >= 2 else { return }
+        let flags = bytes[0]
+        let bpm = (flags & 0x01) == 0 ? Int(bytes[1]) : (bytes.count >= 3 ? Int(bytes[1]) | (Int(bytes[2]) << 8) : 0)
+        if bpm > 0 {
+            heartRate = bpm
+            status = "Live heart rate received"
+        }
+    }
+}
 
 @main
 struct WHOOPKillerApp: App {
+    @StateObject private var store = AppStore()
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
+                .environmentObject(store)
                 .preferredColorScheme(.dark)
         }
     }
 }
 
-struct ContentView: View {
+struct RootView: View {
+    @EnvironmentObject private var store: AppStore
     var body: some View {
-        NativeDashboard().ignoresSafeArea()
+        Group {
+            if store.session == nil { SignInView() }
+            else { MainTabView() }
+        }
+        .tint(Color(red: 0.20, green: 0.88, blue: 0.33))
     }
 }
 
-struct NativeDashboard: UIViewRepresentable {
-    func makeCoordinator() -> Coordinator { Coordinator() }
+struct SignInView: View {
+    @EnvironmentObject private var store: AppStore
+    @State private var email = ""
+    @State private var password = ""
+    @State private var name = ""
+    @State private var creating = false
 
-    func makeUIView(context: Context) -> WKWebView {
-        let controller = WKUserContentController()
-        controller.add(context.coordinator, name: "whoopBluetooth")
-        let config = WKWebViewConfiguration()
-        config.userContentController = controller
-        let webView = WKWebView(frame: .zero, configuration: config)
-        webView.scrollView.contentInsetAdjustmentBehavior = .never
-        context.coordinator.webView = webView
-        if let url = URL(string: "https://sashaznutts.github.io/app/?native=1") {
-            webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("WHOOP-KILLER").font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(.green)
+                    Text(creating ? "Create your account" : "Welcome back").font(.largeTitle.bold())
+                    Text("Your personal performance dashboard").foregroundStyle(.secondary)
+                    if creating { field("Full name", text: $name) }
+                    field("Email", text: $email).textInputAutocapitalization(.never).keyboardType(.emailAddress).autocorrectionDisabled()
+                    SecureField("Password", text: $password).padding().background(Color(white: 0.10), in: RoundedRectangle(cornerRadius: 14))
+                    if let message = store.message { Text(message).font(.footnote).foregroundStyle(.orange) }
+                    Button {
+                        Task {
+                            if creating { await store.signUp(name: name, email: email, password: password) }
+                            else { await store.signIn(email: email, password: password) }
+                        }
+                    } label: {
+                        HStack { Spacer(); if store.isLoading { ProgressView().tint(.black) }; Text(creating ? "Create account" : "Sign in").fontWeight(.bold); Spacer() }
+                            .padding().foregroundStyle(.black).background(Color.green, in: RoundedRectangle(cornerRadius: 14))
+                    }.disabled(store.isLoading || email.isEmpty || password.count < 6)
+                    Button(creating ? "I already have an account · Sign in" : "Create a new account") {
+                        creating.toggle()
+                        store.message = nil
+                    }.foregroundStyle(.green)
+                }.padding(24).frame(maxWidth: 480).frame(maxWidth: .infinity, minHeight: 600, alignment: .center)
+            }
         }
-        return webView
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    private func field(_ title: String, text: Binding<String>) -> some View {
+        TextField(title, text: text)
+            .padding().background(Color(white: 0.10), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
 
-    final class Coordinator: NSObject, WKScriptMessageHandler, CBCentralManagerDelegate, CBPeripheralDelegate {
-        weak var webView: WKWebView?
-        private var central: CBCentralManager!
-        private var peripheral: CBPeripheral?
-        private var heartRateCharacteristic: CBCharacteristic?
-        private let savedPeripheralKey = "whoopKiller.lastPeripheralUUID"
-        private var scanTimeout: DispatchWorkItem?
-
-        override init() {
-            super.init()
-            let options: [String: Any] = [
-                CBCentralManagerOptionRestoreIdentifierKey: "com.sashaznutts.whoopkiller.bluetooth"
-            ]
-            central = CBCentralManager(delegate: self, queue: .main, options: options)
+struct MainTabView: View {
+    var body: some View {
+        TabView {
+            TodayView().tabItem { Label("Today", systemImage: "square.grid.2x2.fill") }
+            SleepView().tabItem { Label("Sleep", systemImage: "moon.zzz.fill") }
+            RecoveryView().tabItem { Label("Recovery", systemImage: "heart.fill") }
+            ProfileView().tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }
         }
+        .toolbarBackground(Color.black, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+    }
+}
 
-        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-            guard message.name == "whoopBluetooth" else { return }
-            if let action = (message.body as? [String: Any])?["action"] as? String, action == "disconnect" {
-                if let peripheral { central.cancelPeripheralConnection(peripheral) }
-                return
+struct TodayView: View {
+    @EnvironmentObject private var store: AppStore
+    private let columns = [GridItem(.flexible()), GridItem(.flexible())]
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("WHOOP-KILLER").font(.caption.bold()).tracking(1.5).foregroundStyle(.green)
+                        Text("Daily Overview").font(.largeTitle.bold())
+                        Text(store.latestDate).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    MetricCard(title: "RECOVERY", value: store.value("recovery"), unit: "%", icon: "heart.fill", color: .green, prominent: true)
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        MetricCard(title: "STRAIN", value: store.value("strain"), unit: "/ 21", icon: "flame.fill", color: .orange)
+                        MetricCard(title: "SLEEP", value: store.value("sleepHours"), unit: "hours", icon: "moon.fill", color: .cyan)
+                        MetricCard(title: "HRV", value: store.value("hrv"), unit: "ms", icon: "waveform.path.ecg", color: .green)
+                        MetricCard(title: "RESTING HR", value: store.value("rhr"), unit: "bpm", icon: "heart", color: .red)
+                        MetricCard(title: "CALORIES", value: store.value("calories"), unit: "kcal", icon: "bolt.fill", color: .orange)
+                        MetricCard(title: "STEPS", value: store.value("steps"), unit: "", icon: "figure.walk", color: .cyan)
+                        MetricCard(title: "SPO₂", value: store.value("spo2"), unit: "%", icon: "lungs.fill", color: .cyan)
+                        MetricCard(title: "RESPIRATORY RATE", value: store.value("respiratoryRate"), unit: "rpm", icon: "wind", color: .cyan)
+                        MetricCard(title: "SKIN TEMP. DEVIATION", value: store.value("skinTempDeviation"), unit: "°C", icon: "thermometer.medium", color: .orange)
+                    }
+                    if store.records.isEmpty {
+                        Text("No health records yet. Import your WHOOP or NOOP export through your existing account, then refresh here. No metrics are fabricated.")
+                            .font(.footnote).foregroundStyle(.secondary).padding()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: 16))
+                    }
+                }.padding()
             }
-            startScan()
-        }
-
-        private func startScan() {
-            guard central.state == .poweredOn else {
-                status("Turn on Bluetooth and allow WHOOP-KILLER to use it.")
-                return
-            }
-            if let peripheral, peripheral.state == .connected {
-                status("Already connected to \(peripheral.name ?? "wearable").", connected: true)
-                return
-            }
-            scanTimeout?.cancel()
-            peripheral = nil
-            heartRateCharacteristic = nil
-            status("Searching for nearby WHOOP devices…")
-            // Scan broadly in the foreground because the WHOOP service UUID is not yet confirmed.
-            central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
-            let timeout = DispatchWorkItem { [weak self] in
-                guard let self, self.central.isScanning, self.peripheral == nil else { return }
-                self.central.stopScan()
-                self.status("No WHOOP-named Bluetooth device was found. The band may use a private advertisement or require its own protocol.")
-            }
-            scanTimeout = timeout
-            DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: timeout)
-        }
-
-        func centralManagerDidUpdateState(_ central: CBCentralManager) {
-            switch central.state {
-            case .poweredOn:
-                status("Bluetooth ready. Tap Connect WHOOP to scan.")
-            case .poweredOff:
-                status("Bluetooth is switched off.")
-            case .unauthorized:
-                status("Bluetooth permission is denied. Allow it in iPhone Settings.")
-            case .unsupported:
-                status("This iPhone does not support Bluetooth Low Energy.")
-            case .resetting:
-                status("Bluetooth is resetting…")
-            case .unknown:
-                status("Waiting for Bluetooth…")
-            @unknown default:
-                status("Bluetooth state unavailable.")
-            }
-        }
-
-        func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String : Any], rssi RSSI: NSNumber) {
-            let name = peripheral.name ?? advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? ""
-            guard name.localizedCaseInsensitiveContains("WHOOP") else { return }
-            scanTimeout?.cancel()
-            self.peripheral = peripheral
-            central.stopScan()
-            UserDefaults.standard.set(peripheral.identifier.uuidString, forKey: savedPeripheralKey)
-            status("WHOOP found. Connecting…")
-            central.connect(peripheral, options: [
-                CBConnectPeripheralOptionNotifyOnConnectionKey: true,
-                CBConnectPeripheralOptionNotifyOnDisconnectionKey: true,
-                CBConnectPeripheralOptionNotifyOnNotificationKey: true
-            ])
-        }
-
-        func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-            status("Connected to \(peripheral.name ?? "WHOOP"). Checking available Bluetooth services…", connected: true)
-            peripheral.delegate = self
-            // Discover services to identify what this particular band exposes.
-            peripheral.discoverServices(nil)
-        }
-
-        func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-            self.peripheral = nil
-            status("Connection failed: \(error?.localizedDescription ?? "unknown error")", connected: false)
-        }
-
-        func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-            self.peripheral = nil
-            heartRateCharacteristic = nil
-            status("WHOOP disconnected.", connected: false)
-        }
-
-        func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-            guard error == nil else {
-                status("Connected, but service discovery failed: \(error!.localizedDescription)")
-                return
-            }
-            let services = peripheral.services ?? []
-            let serviceIDs = services.map { $0.uuid.uuidString }
-            send("whoopNativeServices", detail: ["services": serviceIDs])
-            if let heartRate = services.first(where: { $0.uuid == CBUUID(string: "180D") }) {
-                peripheral.discoverCharacteristics([CBUUID(string: "2A37")], for: heartRate)
-            } else {
-                status("Connected, but this band does not expose the standard heart-rate service. WHOOP-specific protocol support is still needed.", connected: true)
-            }
-        }
-
-        func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-            guard error == nil else {
-                status("Could not inspect heart-rate characteristics.", connected: true)
-                return
-            }
-            guard let characteristic = service.characteristics?.first(where: { $0.uuid == CBUUID(string: "2A37") }) else {
-                status("Standard heart-rate characteristic not found.", connected: true)
-                return
-            }
-            heartRateCharacteristic = characteristic
-            peripheral.setNotifyValue(true, for: characteristic)
-            status("Connected. Waiting for supported heart-rate measurements…", connected: true)
-        }
-
-        func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-            guard error == nil, characteristic.uuid == CBUUID(string: "2A37"),
-                  let bytes = characteristic.value, bytes.count >= 2 else { return }
-            let flags = bytes[0]
-            let bpm = (flags & 0x01) == 0 ? Int(bytes[1]) : (bytes.count >= 3 ? Int(bytes[1]) | (Int(bytes[2]) << 8) : 0)
-            guard bpm > 0 else { return }
-            send("whoopNativeHeartRate", detail: ["bpm": bpm, "timestamp": Date().timeIntervalSince1970])
-            status("Connected · \(bpm) bpm", connected: true)
-        }
-
-        func centralManager(_ central: CBCentralManager, willRestoreState dict: [String : Any]) {
-            if let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral],
-               let savedID = UserDefaults.standard.string(forKey: savedPeripheralKey),
-               let match = restored.first(where: { $0.identifier.uuidString == savedID }) {
-                peripheral = match
-                match.delegate = self
-                if match.state == .connected {
-                    status("Restored Bluetooth connection. Checking services…", connected: true)
-                    match.discoverServices(nil)
-                } else {
-                    status("Restored WHOOP device. Reconnecting…")
-                    central.connect(match, options: nil)
+            .background(Color.black)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { Task { await store.reload() } } label: { Image(systemName: "arrow.clockwise") }
                 }
             }
         }
+    }
+}
 
-        private func status(_ message: String, connected: Bool? = nil) {
-            var detail: [String: Any] = ["message": message]
-            if let connected { detail["connected"] = connected }
-            send("whoopNativeStatus", detail: detail)
+struct SleepView: View {
+    @EnvironmentObject private var store: AppStore
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Sleep").font(.largeTitle.bold())
+                    Text("Sleep data from your private WHOOP-KILLER account").foregroundStyle(.secondary)
+                    MetricCard(title: "SLEEP DURATION", value: store.value("sleepHours"), unit: "hours", icon: "moon.zzz.fill", color: .cyan, prominent: true)
+                    MetricCard(title: "SLEEP PERFORMANCE", value: store.value("sleepScore"), unit: "%", icon: "chart.bar.fill", color: .green)
+                    Text("Sleep stages are displayed only when supplied by your source data.").font(.footnote).foregroundStyle(.secondary)
+                }.padding()
+            }.background(Color.black)
         }
+    }
+}
 
-        private func send(_ event: String, detail: [String: Any]) {
-            guard let data = try? JSONSerialization.data(withJSONObject: detail),
-                  let json = String(data: data, encoding: .utf8) else { return }
-            DispatchQueue.main.async { [weak self] in
-                self?.webView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('\(event)', { detail: \(json) }));")
+struct RecoveryView: View {
+    @EnvironmentObject private var store: AppStore
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Recovery").font(.largeTitle.bold())
+                    MetricCard(title: "RECOVERY SCORE", value: store.value("recovery"), unit: "%", icon: "heart.fill", color: .green, prominent: true)
+                    MetricCard(title: "HRV", value: store.value("hrv"), unit: "ms", icon: "waveform.path.ecg", color: .green)
+                    MetricCard(title: "RESTING HEART RATE", value: store.value("rhr"), unit: "bpm", icon: "heart", color: .red)
+                    MetricCard(title: "PHYSIOLOGICAL STRESS", value: store.value("stressScore"), unit: "", icon: "waveform.path", color: .orange)
+                    Text("Recovery and stress are never estimated from a short heart-rate sample.").font(.footnote).foregroundStyle(.secondary)
+                }.padding()
+            }.background(Color.black)
+        }
+    }
+}
+
+struct ProfileView: View {
+    @EnvironmentObject private var store: AppStore
+    @StateObject private var bluetooth = BluetoothManager()
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Account") {
+                    LabeledContent("Name", value: store.profile?.full_name ?? "WHOOP-KILLER user")
+                    LabeledContent("Email", value: store.session?.user.email ?? "")
+                    LabeledContent("Cloud records", value: String(store.records.count))
+                    Button("Refresh health data") { Task { await store.reload() } }
+                    Button("Sign out", role: .destructive) { store.signOut() }
+                }
+                Section("Bluetooth") {
+                    HStack {
+                        Image(systemName: bluetooth.isConnected ? "bluetooth.connected" : "bluetooth")
+                            .foregroundStyle(bluetooth.isConnected ? .green : .secondary)
+                        Text(bluetooth.status).font(.subheadline)
+                    }
+                    if let bpm = bluetooth.heartRate {
+                        LabeledContent("Live heart rate", value: "\(bpm) bpm")
+                    }
+                    Button(bluetooth.isConnected ? "Disconnect" : "Connect compatible sensor") {
+                        if bluetooth.isConnected { bluetooth.disconnect() } else { bluetooth.connect() }
+                    }
+                    Text("This currently supports the standard Bluetooth Heart Rate Service. WHOOP may require a separate proprietary integration; pairing success is not guaranteed.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                if let message = store.message {
+                    Section("Status") { Text(message).foregroundStyle(.orange) }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.black)
+            .navigationTitle("Profile")
+        }
+    }
+}
+
+struct MetricCard: View {
+    let title: String
+    let value: String
+    let unit: String
+    let icon: String
+    let color: Color
+    var prominent = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: icon).foregroundStyle(color)
+                Spacer()
+                Text(title).font(.caption2.bold()).tracking(0.7).foregroundStyle(.secondary)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(value).font(.system(size: prominent ? 46 : 30, weight: .bold, design: .rounded)).monospacedDigit()
+                Text(unit).font(.caption).foregroundStyle(.secondary)
             }
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(white: 0.16), lineWidth: 1))
     }
 }
