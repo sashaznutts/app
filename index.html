@@ -108,7 +108,7 @@ async function renderAcademyMembers(staff){
    return data||[];
   }));
   const rows=results.flat().map(p=>({...p,id:p.user_id}));
-  await renderAcademyLeaderboard(rows);
+  await renderAcademyLeaderboard(rows,staff);
   document.getElementById('academyMemberCount').textContent=String(rows.length);
   if(!rows.length){host.innerHTML='<p class="dim">No members found. Check that the signed-in account has academy admin access.</p>';return}
   const draw=()=>{
@@ -124,23 +124,26 @@ async function renderAcademyMembers(staff){
   host.innerHTML='<p class="dim">Could not load members: '+escapeAcademyText(error.message||String(error))+'</p>';
  }
 }
-async function renderAcademyLeaderboard(members){
+async function renderAcademyLeaderboard(members,staff){
  const host=document.getElementById('academyLeaderboard'),caption=document.getElementById('academyLeaderboardCaption');if(!host)return;
  try{
   if(!members.length){host.innerHTML='<p class="dim">No academy members yet.</p>';return}
-  const ids=[...new Set(members.map(m=>m.user_id))],since=new Date(Date.now()-7*86400000).toISOString();
+  const academyId=staff?.[0]?.academy_id,ids=[...new Set(members.map(m=>m.user_id))],since=new Date(Date.now()-7*86400000).toISOString();
   const {data:records,error}=await window.supabase.from('health_records').select('user_id,recorded_at,payload').in('user_id',ids).gte('recorded_at',since).order('recorded_at',{ascending:false}).limit(10000);if(error)throw error;
   const byUser=new Map();
   for(const r of records||[]){const p=r.payload||{};if(typeof p.sleepScore!=='number'||!Number.isFinite(p.sleepScore))continue;const day=String(r.recorded_at||'').slice(0,10);if(!day)continue;if(!byUser.has(r.user_id))byUser.set(r.user_id,new Map());if(!byUser.get(r.user_id).has(day))byUser.get(r.user_id).set(day,{score:p.sleepScore,hours:typeof p.sleepHours==='number'?p.sleepHours:null})}
-  let ranked=members.map((m,i)=>{const days=[...(byUser.get(m.user_id)?.values()||[])],avgScore=days.length?days.reduce((s,x)=>s+x.score,0)/days.length:null,h=days.filter(x=>x.hours!==null),avgHours=h.length?h.reduce((s,x)=>s+x.hours,0)/h.length:null;return{name:m.full_name||'Athlete '+(i+1),score:avgScore,hours:avgHours,n:days.length,demo:false}}).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score);
-  const isDemo=ranked.length<Math.min(3,members.length);
-  if(isDemo){
-   const used=new Set(ranked.map(x=>x.name));
-   members.forEach((m,i)=>{if(ranked.some(x=>x.userId===m.user_id))return;if(ranked.length>=Math.min(3,members.length))return;let name=m.full_name||'Athlete '+(i+1);if(used.has(name))name='Athlete '+String(i+1).padStart(2,'0');used.add(name);ranked.push({name,score:[94,89,85,82,79][ranked.length%5],hours:[8.2,7.9,7.6,7.4,7.1][ranked.length%5],n:7,demo:true,userId:m.user_id})});
-   ranked.sort((a,b)=>b.score-a.score);
-  }
-  caption.textContent=isDemo?'DEMO PREVIEW · sample scores fill missing athletes · weekly view · refreshes when opened':'Last 7 days · average sleep performance · refreshed on app open · Friday 18:00 (Paris)';
-  host.innerHTML=(isDemo?'<p style="font-size:11px;color:#f0a04a;margin:8px 0">DEMO PREVIEW — sample results are illustrative, not real athlete measurements.</p>':'')+ranked.map((x,i)=>'<div class="leader-row"><div class="leader-rank">'+(i+1)+'</div><div class="leader-main"><b>'+escapeAcademyText(x.name)+'</b><div style="font-size:11px;color:#929892">'+(x.demo?'Demo score · sample week':x.n+' nights scored')+(x.hours===null?'':' · '+x.hours.toFixed(1)+' h average sleep')+'</div></div><div class="leader-score">'+x.score.toFixed(0)+'<small style="font-size:11px">%</small></div></div>').join('');
+  let weekly=members.map((m,i)=>{const days=[...(byUser.get(m.user_id)?.values()||[])],score=days.length?days.reduce((s,x)=>s+x.score,0)/days.length:null,h=days.filter(x=>x.hours!==null),hours=h.length?h.reduce((s,x)=>s+x.hours,0)/h.length:null;return{user_id:m.user_id,name:m.full_name||'Athlete '+(i+1),score,hours,n:days.length,demo:false}});
+  const isDemo=weekly.some(x=>x.score===null);
+  if(isDemo){const samples=[94,89,85,82,79];weekly=weekly.map((x,i)=>x.score===null?{...x,score:samples[i%samples.length],hours:[8.2,7.9,7.6,7.4,7.1][i%5],n:7,demo:true}:x)}
+  weekly.sort((a,b)=>b.score-a.score);const awards=[10,7,5,3,1];weekly=weekly.map((x,i)=>({...x,rank:i+1,points:awards[i]||0}));
+  const now=new Date(),day=(now.getUTCDay()+6)%7,weekStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-day)).toISOString().slice(0,10);
+  if(academyId){const payload=weekly.map(x=>({user_id:x.user_id,score:x.score,hours:x.hours,points:x.points}));const {error:e}=await window.supabase.rpc('publish_academy_sleep_week',{p_academy_id:academyId,p_week_start:weekStart,p_results:payload});if(e)console.warn('Weekly result not published:',e.message)}
+  let season=weekly.map(x=>({user_id:x.user_id,name:x.name,points:x.points,weeks:1}));
+  if(academyId){const {data:history,error:e}=await window.supabase.from('academy_sleep_weekly_results').select('user_id,points').eq('academy_id',academyId);if(!e&&history){const totals=new Map();history.forEach(r=>{const v=totals.get(r.user_id)||{points:0,weeks:0};v.points+=Number(r.points)||0;v.weeks++;totals.set(r.user_id,v)});season=members.map(m=>{const v=totals.get(m.user_id)||{points:0,weeks:0};return{user_id:m.user_id,name:m.full_name||'Athlete',points:v.points,weeks:v.weeks}}).sort((a,b)=>b.points-a.points)}}
+  const medal=[{bg:'#D9A441',fg:'#241700,label:'1ST'},{bg:'#AEB7C2',fg:'#18202a',label:'2ND'},{bg:'#B8794A',fg:'#281307',label:'3RD'}];
+  const podium=season.slice(0,3).map((x,i)=>'<div style="flex:1;min-width:0;text-align:center;align-self:end"><div style="font-size:25px;margin-bottom:5px">'+(i===0?'🏆':i===1?'🥈':'🥉')+'</div><div style="font-size:12px;font-weight:800;overflow-wrap:anywhere">'+escapeAcademyText(x.name)+'</div><div style="font-size:11px;color:'+medal[i].bg+';font-weight:800">'+medal[i].label+'</div><div style="height:'+(i===0?94:i===1?70:52)+'px;background:'+medal[i].bg+';color:'+medal[i].fg+';border-radius:9px 9px 0 0;margin-top:8px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900">'+x.points+'</div></div>').join('');
+  caption.textContent=(isDemo?'DEMO PREVIEW · sample scores are illustrative · ':'')+'Weekly sleep contest · Friday 18:00 · Europe/Paris';
+  host.innerHTML='<div style="display:flex;align-items:end;gap:8px;margin:14px 0 18px">'+podium+'</div><div class="row"><b>SEASON STANDINGS</b><small class="dim">Points</small></div>'+season.map((x,i)=>'<div class="leader-row"><div class="leader-rank">'+(i+1)+'</div><div class="leader-main"><b>'+escapeAcademyText(x.name)+'</b><div style="font-size:11px;color:#929892">'+x.weeks+' weekly '+(x.weeks===1?'result':'results')+'</div></div><div class="leader-score">'+x.points+'<small style="font-size:11px"> pts</small></div></div>').join('')+'<div class="card" style="margin-top:12px"><b>WEEKLY POINTS</b><p class="dim" style="margin:8px 0 0">1st: 10 pts · 2nd: 7 pts · 3rd: 5 pts · 4th: 3 pts · 5th: 1 pt · others: 0 pts. The athlete with the most season points wins.</p></div>'+(isDemo?'<p style="font-size:11px;color:#f0a04a">DEMO DATA — sample sleep scores are used for athletes without synced sleep scores. These are not real measurements.</p>':'');
  }catch(error){console.error('Academy leaderboard failed:',error);host.innerHTML='<p class="dim">Could not load leaderboard: '+escapeAcademyText(error.message||String(error))+'</p>'}
 }
 async function renderAcademyAthlete(userId,staff){
