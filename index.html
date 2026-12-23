@@ -77,6 +77,8 @@ function update(){
   if(!(k in data)){const x=data[k.slice(0,-1)];e.textContent=x==='--'?'--':Math.round(k==='strainp'?x/21*100:x)+'%'}else e.textContent=data[k]});
  document.querySelectorAll('[data-bar]').forEach(e=>{const k=e.dataset.bar;e.style.width=(+data[k]||0)/(k==='strain'?21:100)*100+'%'});
 }
+window.data=data;
+window.update=update;
 function show(name){
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===name));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===name));scrollTo(0,0);
@@ -582,7 +584,7 @@ function enter(){
  if(nav)nav.style.display='flex';
 }
 function msg(node,text){node.textContent=text;}
-function setNoData(){window.data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'};window.update();}
+function setNoData(){Object.assign(window.data,{tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--'});window.update();}
 function showCloudRows(rows){
  setNoData();
  const keys={recovery:'rec',stressScore:'stress',strain:'strain',hrv:'hrv',rhr:'rhr',sleepHours:'sleep',sleepScore:'score',calories:'kcal',steps:'steps',spo2:'spo2',respiratoryRate:'resp',skinTempDeviation:'skinTemp'};
@@ -602,7 +604,7 @@ function showCloudRows(rows){
  if(valid)window.data.tag='IMPORTED DATA';
  // Recovery is shown only when the source provides an actual recovery score.
  // Strain is shown only when supplied by WHOOP/NOOP; it is not guessed from a short HR sample.
- update();
+ window.update();
 }
 function formatDuration(minutes){
  if(typeof minutes!=='number'||!Number.isFinite(minutes))return '--';
