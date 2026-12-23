@@ -312,6 +312,8 @@ function read(x){
 update();show('Today');
 </script>
 <script>
+// Shared DOM helper for the following classic script (the first script has its own scope).
+window.$=id=>document.getElementById(id);
 let me=load('me',{age:30,kg:70,sex:'m'});
 // Sleep is passive: no manual bedtime button. Sleep-stage and recovery values
 // are shown only when supported source data is available; heart rate alone
