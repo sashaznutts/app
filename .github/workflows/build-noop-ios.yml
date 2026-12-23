@@ -1,0 +1,60 @@
+name: Build NOOP iOS companion
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-noop-ios.yml"
+      - "NOOP-INTEGRATION.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out WHOOP-KILLER
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Check out NOOP source
+        run: |
+          git clone --depth 1 https://github.com/lionel-faber/noop.git noop-source
+
+      - name: Generate Xcode project
+        working-directory: noop-source
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: noop-source
+        run: |
+          xcodebuild \
+            -project Strand.xcodeproj \
+            -scheme NOOPiOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/NOOPDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP="$RUNNER_TEMP/NOOPDerivedData/Build/Products/Release-iphoneos/NOOP.app"
+          test -d "$APP"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/NOOP.app"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qr "$GITHUB_WORKSPACE/NOOP-iOS-unsigned.ipa" Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOOP-iOS-unsigned
+          path: NOOP-iOS-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
