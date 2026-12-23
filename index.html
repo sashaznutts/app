@@ -86,25 +86,25 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 async function loadAcademyAdmin(){
  const nav=document.querySelector('nav');
  const old=nav.querySelector('[data-t="Academy"]');if(old)old.remove();
- const {data:memberships,error}=await supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',activeUserId);
+ const {data:memberships,error}=await window.supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',activeUserId);
  if(error){console.error('Academy membership lookup:',error);return}
  const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
  if(!staff.length)return;
  const m=staff[0];
  const b=document.createElement('button');b.dataset.t='Academy';b.textContent='Academy';nav.appendChild(b);b.onclick=()=>{show('Academy');renderAcademyMembers(staff)};
- el('academyName').textContent=m.academies?.name||'Your academy';
+ document.getElementById('academyName').textContent=m.academies?.name||'Your academy';
 }
 async function renderAcademyMembers(staff){
- const host=el('academyMembers');host.innerHTML='<p class="dim">Loading members…</p>';
+ const host=document.getElementById('academyMembers');host.innerHTML='<p class="dim">Loading members…</p>';
  const ids=[...new Set(staff.map(x=>x.academy_id))];
- const {data:links,error:linkError}=await supabase.from('academy_memberships').select('academy_id,user_id,role').in('academy_id',ids);
+ const {data:links,error:linkError}=await window.supabase.from('academy_memberships').select('academy_id,user_id,role').in('academy_id',ids);
  if(linkError){host.textContent='Could not load academy memberships: '+linkError.message;return}
  const userIds=[...new Set((links||[]).map(x=>x.user_id))];
- if(!userIds.length){host.textContent='No members have joined this academy yet.';el('academyMemberCount').textContent='0';return}
- const {data:profiles,error}=await supabase.from('profiles').select('id,full_name,country,region').in('id',userIds);
+ if(!userIds.length){host.textContent='No members have joined this academy yet.';document.getElementById('academyMemberCount').textContent='0';return}
+ const {data:profiles,error}=await window.supabase.from('profiles').select('id,full_name,country,region').in('id',userIds);
  if(error){host.textContent='Could not load member profiles: '+error.message;return}
  const rows=(profiles||[]).map(p=>({...p,role:links.find(x=>x.user_id===p.id)?.role||'athlete'}));
- el('academyMemberCount').textContent=String(rows.length);
+ document.getElementById('academyMemberCount').textContent=String(rows.length);
  const draw=()=>{
   const q=(el('academySearch').value||'').trim().toLowerCase();
   const shown=rows.filter(p=>(p.full_name||'').toLowerCase().includes(q));
@@ -439,6 +439,7 @@ $('startConnect').onclick=()=>{finishSetup();$('connect').click()};$('skipConnec
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import JSZip from 'https://esm.sh/jszip@3.10.1';
 const supabase = createClient('https://xmjclgvpvmaswicclfcp.supabase.co','sb_publishable_pQPIv1vgt56ZJr_Fa1_Rzw_oJdLvM17');
+window.supabase = supabase; // Expose the client to the Academy functions in the classic script.
 const el=id=>document.getElementById(id);
 const gateEl=el('onboarding');
 function gate(step){
