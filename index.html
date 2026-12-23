@@ -235,13 +235,20 @@ function mapRows(headers,rows,file){
  }
  return out;
 }
+function rebuildNormalizedHistory(){
+ const files=load(importedKey,[]),rebuilt=[];
+ for(const file of files){if(Array.isArray(file.headers)&&Array.isArray(file.rows))rebuilt.push(...mapRows(file.headers,file.rows,file.name||'WHOOP export'));}
+ const unique=new Map();for(const row of rebuilt){const key=[row.date,row.source].join('|');unique.set(key,{...(unique.get(key)||{}),...row});}
+ const result=[...unique.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ save(historyRowsKey,result);return result;
+}
 function applyImportedHistory(){
- const rows=load(historyRowsKey,[]);if(!rows.length)return;
+ const rows=rebuildNormalizedHistory();if(!rows.length)return;
  const byDate={};
  for(const row of rows){if(!byDate[row.date])byDate[row.date]={date:row.date};for(const k of ['recovery','strain','hrv','rhr','sleepHours','sleepScore','calories','steps','spo2','respiratoryRate','skinTempDeviation'])if(typeof row[k]==='number'&&Number.isFinite(row[k]))byDate[row.date][k]=row[k];}
  const sorted=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
  const latest=k=>{for(let i=sorted.length-1;i>=0;i--)if(typeof sorted[i][k]==='number')return sorted[i][k];return null};
- const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',score:'sleepScore',kcal:'calories',steps:'steps',spo2:'spo2',resp:'respiratoryRate',skinTemp:'skinTempDeviation'};
+ const fields={rec:'recovery',strain:'strain',hrv:'hrv',rhr:'rhr',sleep:'sleepHours',rest:'sleepHours',score:'sleepScore',kcal:'calories',steps:'steps',spo2:'spo2',resp:'respiratoryRate',skinTemp:'skinTempDeviation'};
  let used=0;for(const [target,source] of Object.entries(fields)){const n=latest(source);if(n!==null){data[target]=Math.round(n*10)/10;used++;}}
  const latestDate=sorted[sorted.length-1]?.date;if(latestDate)data.importedDate=latestDate;
  if(used){data.tag='IMPORTED DATA';save('wk_dashboard_imported_v1',data);update();}
@@ -283,7 +290,7 @@ $('exportWhoop').onclick=()=>{
  const blob=new Blob([JSON.stringify({format:'whoop-killer-history-v2',exportedAt:new Date().toISOString(),files:all,normalizedHistory:rows},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-imported-history.json';a.click();URL.revokeObjectURL(url);
 };
-importedSummary();
+rebuildNormalizedHistory();importedSummary();applyImportedHistory();
 // First-launch profile setup. Profile data is stored locally on this browser.
 const profileKey='wk_profile_v1';
 const existingProfile=load(profileKey,null);
