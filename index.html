@@ -125,28 +125,51 @@ async function renderAcademyMembers(staff){
 }
 async function renderAcademyAthlete(userId,staff){
  const host=document.getElementById('academyMembers');
- host.innerHTML='<p class="dim">Loading athlete data…</p>';
- // The database RLS policies only return profile and health records for users
- // who share an academy with the signed-in coach/admin.
- const [{data:profile,error:profileError},{data:records,error:recordsError}]=await Promise.all([
-  window.supabase.from('profiles').select('full_name,age,weight_kg,height_cm,country,region,created_at').eq('id',userId).maybeSingle(),
-  window.supabase.from('health_records').select('recorded_at,source,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:false}).limit(2000)
- ]);
- if(profileError||recordsError){
-  host.innerHTML='<button class="go" id="academyBack" type="button">← Back to members</button><p class="dim">Could not load athlete data: '+escapeAcademyText(profileError?.message||recordsError?.message||'Unknown error')+'</p>';
-  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);return;
+ host.innerHTML='<p class="dim">Loading complete athlete dashboard…</p>';
+ try{
+  const [{data:profile,error:profileError},{data:records,error:recordsError}]=await Promise.all([
+   window.supabase.from('profiles').select('full_name,age,weight_kg,height_cm,country,region,created_at').eq('id',userId).maybeSingle(),
+   window.supabase.from('health_records').select('recorded_at,source,record_type,payload').eq('user_id',userId).order('recorded_at',{ascending:false}).limit(10000)
+  ]);
+  if(profileError)throw profileError;
+  if(recordsError)throw recordsError;
+  if(!profile){host.innerHTML='<button class="go" id="academyBack" type="button">← Back to members</button><p class="dim">Athlete profile not found.</p>';document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);return}
+  const safe=escapeAcademyText;
+  const field=(label,value)=>'<div style="padding:9px 0;border-bottom:1px solid #292f2a"><small class="dim">'+label+'</small><div>'+safe(value??'Not provided')+'</div></div>';
+  const all=(records||[]).map(r=>({recorded_at:r.recorded_at,source:r.source||'Unknown source',record_type:r.record_type||'Record',...(r.payload&&typeof r.payload==='object'?r.payload:{})}));
+  const latest=all[0]||{};
+  const metrics=[
+   ['Recovery','recovery','%'],['Sleep duration','sleepHours','hours'],['Sleep performance','sleepScore','%'],['Strain','strain','/ 21'],
+   ['HRV','hrv','ms'],['Resting heart rate','rhr','bpm'],['Physiological stress','stressScore',''],['Calories','calories','kcal'],
+   ['Steps','steps',''],['SpO₂','spo2','%'],['Respiratory rate','respiratoryRate','rpm'],['Skin temperature deviation','skinTempDeviation','°C'],
+   ['Awake sleep','awakeMinutes','min'],['Light sleep','lightMinutes','min'],['Deep sleep','deepMinutes','min'],['REM sleep','remMinutes','min'],
+   ['Sleep start','sleepStart',''],['Wake time','wakeTime',''],['VO₂ max','vo2Max','ml/kg/min']
+  ];
+  const metricValue=(key)=>{
+   const value=latest[key];
+   return value===null||value===undefined||value===''?'—':(typeof value==='number'?String(Math.round(value*10)/10):String(value));
+  };
+  const metricCards=metrics.map(([label,key,unit])=>'<div class="card" style="margin:0"><small class="dim">'+label.toUpperCase()+'</small><div class="val" style="font-size:23px">'+safe(metricValue(key))+'<small>'+safe(unit)+'</small></div></div>').join('');
+  const historyHtml=all.map((r,index)=>{
+   const details=Object.entries(r).filter(([k])=>!['recorded_at','source','record_type'].includes(k));
+   const rows=details.length?details.map(([k,v])=>field(k.replace(/([A-Z])/g,' $1').replace(/_/g,' ').toUpperCase(),typeof v==='object'?JSON.stringify(v):v)).join(''):'<p class="dim">No metric values in this record.</p>';
+   return '<details class="card" '+(index===0?'open':'')+'><summary style="cursor:pointer"><b>'+safe(new Date(r.recorded_at).toLocaleString())+'</b><br><small>'+safe(r.source)+' · '+safe(r.record_type)+'</small></summary>'+rows+'</details>';
+  }).join('');
+  host.innerHTML='<button class="go" id="academyBack" type="button" style="background:#252b26;color:#fff">← Back to members</button>'+
+   '<div class="card"><h2 style="margin-top:0">'+safe(profile.full_name||'Athlete')+'</h2>'+
+   field('EMAIL','Private account identity')+field('AGE',profile.age??'Not provided')+field('WEIGHT',profile.weight_kg==null?'Not provided':profile.weight_kg+' kg')+
+   field('HEIGHT',profile.height_cm==null?'Not provided':profile.height_cm+' cm')+field('LOCATION',[profile.region,profile.country].filter(Boolean).join(', ')||'Not provided')+
+   field('ACCOUNT CREATED',profile.created_at?new Date(profile.created_at).toLocaleDateString():'Not available')+'</div>'+
+   '<h2>COMPLETE PERFORMANCE DASHBOARD</h2><p class="dim">Latest values from the athlete\'s cloud-synced WHOOP / NOOP records.</p>'+
+   '<div class="grid">'+metricCards+'</div>'+
+   '<h2>ALL HEALTH & PERFORMANCE HISTORY</h2><p class="dim">'+all.length+' stored records · newest first. Expand a record to see every field received.</p>'+
+   (historyHtml||'<div class="card"><p class="dim">No health records have been synced to the cloud for this athlete yet. Local-only Bluetooth readings and files are not visible to academy staff until synced.</p></div>');
+  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);
+ }catch(error){
+  console.error('Academy athlete dashboard failed:',error);
+  host.innerHTML='<button class="go" id="academyBack" type="button" style="background:#252b26;color:#fff">← Back to members</button><p class="dim">Could not load athlete data: '+escapeAcademyText(error.message||String(error))+'</p>';
+  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);
  }
- if(!profile){
-  host.innerHTML='<button class="go" id="academyBack" type="button">← Back to members</button><p class="dim">Athlete profile not found.</p>';
-  document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);return;
- }
- const field=(label,value)=>'<div style="padding:9px 0;border-bottom:1px solid #292f2a"><small class="dim">'+label+'</small><div>'+escapeAcademyText(value??'Not provided')+'</div></div>';
- const recordHtml=(records||[]).map(r=>{
-  const payload=r.payload&&typeof r.payload==='object'?r.payload:{};
-  return '<div class="card" style="margin:10px 0"><b>'+escapeAcademyText(new Date(r.recorded_at).toLocaleString())+'</b><p class="dim" style="margin:4px 0 10px">'+escapeAcademyText([r.source||'Unknown source',r.record_type||'Record'].join(' · '))+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 inherit;color:#d9ded9;margin:0">'+escapeAcademyText(JSON.stringify(payload,null,2))+'</pre></div>';
- }).join('');
- host.innerHTML='<button class="go" id="academyBack" type="button" style="background:#252b26;color:#fff">← Back to members</button><div class="card"><h2 style="margin-top:0">'+escapeAcademyText(profile.full_name||'Athlete')+'</h2>'+field('AGE',profile.age??'Not provided')+field('WEIGHT',profile.weight_kg==null?'Not provided':profile.weight_kg+' kg')+field('HEIGHT',profile.height_cm==null?'Not provided':profile.height_cm+' cm')+field('LOCATION',[profile.region,profile.country].filter(Boolean).join(', ')||'Not provided')+'</div><h2>HEALTH & PERFORMANCE HISTORY</h2><p class="dim">'+(records||[]).length+' stored records · newest first</p>'+(recordHtml||'<div class="card"><p class="dim">This athlete has not uploaded any health or performance records yet.</p></div>');
- document.getElementById('academyBack').onclick=()=>renderAcademyMembers(staff);
 }
 function escapeAcademyText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById('createAcademyInvite').onclick=async()=>{
