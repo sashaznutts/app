@@ -1,19 +1,23 @@
-# WHOOP-KILLER native iOS starter
+# WHOOP-KILLER native iOS app
 
-This folder contains the first native iOS companion project. It uses SwiftUI and Core Bluetooth, so it can scan and connect directly from an installed iPhone app without Bluefy.
+This Xcode project opens the existing WHOOP-KILLER dashboard inside a native iPhone app and adds a native Core Bluetooth bridge. The app does not require Bluefy.
 
-## Open in Xcode
-1. Open `WHOOP-KILLER.xcodeproj` in Xcode.
-2. Select the WHOOP-KILLER target and your iPhone.
-3. In Signing & Capabilities, select your Personal Team.
-4. Change the bundle identifier if Xcode says it is already in use.
-5. Press Run and approve Bluetooth permission.
+## Install on your iPhone
+1. On your Mac, open `ios/WHOOP-KILLER.xcodeproj` in Xcode.
+2. Connect your iPhone to the Mac and select it as the run destination.
+3. Open the WHOOP-KILLER target's Signing & Capabilities tab.
+4. Select your Apple ID under Team. If prompted, use a unique bundle identifier.
+5. Press Run and accept the Bluetooth permission prompt.
+6. In the app, open Profile and tap the WHOOP connection row.
 
-## Current scope
-- Native Bluetooth scan and connection.
-- Service and characteristic discovery.
-- Read/notify subscription for characteristics that advertise those capabilities.
-- No simulated health metrics.
+## What this starter currently does
+- Loads the existing hosted WHOOP-KILLER dashboard in a native app shell.
+- Receives the dashboard's Bluetooth connect request through a native WebKit message bridge.
+- Scans for devices whose advertised name contains WHOOP.
+- Attempts the standard Bluetooth Heart Rate Service (0x180D) and Measurement characteristic (0x2A37).
+- Sends standard heart-rate measurements back to the dashboard when the device exposes them.
 
-## Important limitation
-This is a Bluetooth foundation, not a completed WHOOP protocol implementation. The app displays discovered UUIDs and raw characteristic bytes; it does not claim that these are decoded WHOOP metrics. WHOOP-specific decoding, pairing/authentication, reconnect behavior, background testing, and migration of the existing Supabase dashboard still need implementation and testing with the actual band.
+## Important limitations
+This is not yet a complete WHOOP protocol integration. WHOOP may not advertise the standard Heart Rate Service, and this code does not implement WHOOP-specific pairing, authentication, proprietary service decoding, or all-day background collection. A successful build or app install does not prove that the band exposes those measurements. These points must be tested with the actual WHOOP band. No health data is fabricated.
+
+The existing Supabase account and dashboard remain hosted in the web project; this native shell loads that dashboard and does not replace its backend.
