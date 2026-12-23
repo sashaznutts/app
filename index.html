@@ -603,9 +603,9 @@ function enter(){
 }
 function msg(node,text){node.textContent=text;}
 function setNoData(){
- const defaults={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
  if(!window.data||typeof window.data!=='object')window.data={};
- Object.assign(window.data,defaults);
+ const defaults={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};
+ for(const key of Object.keys(defaults))window.data[key]=defaults[key];
  if(typeof window.update==='function')window.update();
 }
 function showCloudRows(rows){
