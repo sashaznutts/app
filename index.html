@@ -310,7 +310,7 @@ $('signinForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.tar
 $('showSignin').onclick=()=>showGate('signinStep');$('backSignup').onclick=()=>showGate('profileStep');
 $('toggleSignupPassword').onclick=()=>{const i=$('signupPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSignupPassword').textContent=v?'Hide':'Show'};
 $('toggleSigninPassword').onclick=()=>{const i=$('signinPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSigninPassword').textContent=v?'Hide':'Show'};
-refreshAccount();showGate('signinStep');
+activeUserId=null;account=null;editingAccount=false;refreshAccount();showGate('profileStep');
 // Explicitly bind the Profile actions after the page UI has been created.
 $('connectAccount').onclick=()=>{editingAccount=false;$('signinError').textContent='';showGate('signinStep')};
 $('editAccount').onclick=()=>{if(!activeUserId){editingAccount=false;showGate('signinStep');return}const entry=loadAuth()[activeUserId];if(!entry){alert('Please sign in again to edit your profile.');showGate('signinStep');return}account=entry.profile;editingAccount=true;const f=$('createProfile');for(const key of ['name','age','weight','height','country','location','email'])if(f.elements[key])f.elements[key].value=account[key]??'';f.elements.password.value='';f.elements.password.required=false;f.elements.password.placeholder='Leave blank to keep your current password';showGate('profileStep')};
