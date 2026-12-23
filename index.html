@@ -659,12 +659,20 @@ async function downloadHealthExport(){
  const {data:rows,error}=await supabase.from('health_records').select('recorded_at,record_type,source,payload').eq('user_id',userId).order('recorded_at',{ascending:true}).limit(10000);
  if(error)throw error;
  if(!rows||!rows.length){alert('There is no imported health data to export.');return}
- const file={format:'whoop-killer-health-history-v1',exported_at:new Date().toISOString(),records:rows};
- const blob=new Blob([JSON.stringify(file,null,2)],{type:'application/json'});
+ const columns=['recorded_at','record_type','source'];
+ const payloadKeys=[...new Set(rows.flatMap(row=>Object.keys(row.payload&&typeof row.payload==='object'?row.payload:{})))].sort();
+ columns.push(...payloadKeys);
+ const csvCell=value=>{if(value===null||value===undefined)return '';const raw=typeof value==='object'?JSON.stringify(value):String(value);return '"'+raw.replace(/"/g,'""')+'"';};
+ const lines=[columns.map(csvCell).join(',')];
+ for(const row of rows){
+  const payload=row.payload&&typeof row.payload==='object'?row.payload:{};
+  lines.push(columns.map(key=>csvCell(Object.prototype.hasOwnProperty.call(row,key)?row[key]:payload[key])).join(','));
+ }
+ const blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='whoop-killer-health-data.json';document.body.appendChild(a);a.click();a.remove();
+ a.href=url;a.download='whoop-killer-health-data.csv';document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1500);
- el('importStatus').textContent='Exported '+rows.length+' health records.';
+ el('importStatus').textContent='Exported '+rows.length+' health records as CSV.';
 }
 el('removeWhoopData').onclick=async()=>{
  const button=el('removeWhoopData');button.disabled=true;
