@@ -61,6 +61,9 @@ page('Strain','Your daily activity and energy',
 page('Profile','Your account and app settings',
  `<div class="card hero">${icon('Profile')}<h2>WHOOP-KILLER</h2><small>Personal performance dashboard</small></div><h2>WHOOP DATA</h2><div class="card" style="border:1px solid var(--g);padding:16px"><p class="dim" id="importStatus" style="margin:0 0 10px">No WHOOP data added yet.</p><input id="whoopFiles" type="file" accept=".csv,.zip,text/csv,application/zip" multiple hidden><div style="display:flex;flex-wrap:wrap;gap:9px"><button class="go" id="addWhoopData" type="button" style="flex:1 1 44%;margin:0">＋ Add data</button><button class="go" id="removeWhoopData" type="button" style="flex:1 1 44%;margin:0;background:#292e2a;color:#fff">Remove data</button><button class="go" id="deleteAllData" type="button" style="flex:1 1 44%;margin:0;background:#402126;color:#fff">Delete all data</button><button class="go" id="exportWhoop" type="button" style="flex:1 1 44%;margin:0;background:#202521;color:#fff">Export data</button></div><button class="go" id="noWhoopData" type="button" style="margin-top:9px;background:#202521;color:#a0a5a1">I don’t have past data</button><div id="historySummary" hidden></div></div><h2>Fitness</h2>${tile('lungs','VO₂ MAX','vo2','ml/kg/min','c')}<h2>Your account</h2><div class="card"><b id="accountName">Profile not loaded</b><p class="dim" id="accountEmail"></p><p class="dim" id="accountStatus">Profile saved on this device</p><button class="go" id="connectAccount" type="button">Connect your account</button><button class="go" id="editAccount" type="button" style="background:#252b26;color:#fff">Edit account details</button><button class="go" id="disconnectAccount" type="button" style="background:#402126;color:#fff">Log out</button><button class="go" id="deleteAccount" type="button" style="background:#402126;color:#fff">Delete account permanently</button></div><h2>Connection</h2><button class="card" id="connect">${icon('hrv')}<span><b>WHOOP</b><br><small id="status">Not connected yet. Tap to connect.</small></span><b style="color:var(--o)" id="dot">●</b></button><small>Connects to your band directly over Bluetooth.</small><h2>Help center</h2><div class="card"><b>Chat with support</b><p class="dim">Send a message to the WHOOP-KILLER support team. Send your message directly to the WHOOP-KILLER support team without leaving the app.</p><form id="supportForm"><label style="display:block;color:#a0a5a1;margin:10px 0 5px">Your email</label><input id="supportEmail" type="email" required placeholder="you@example.com" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><label style="display:block;color:#a0a5a1;margin:12px 0 5px">How can we help?</label><textarea id="supportMessage" required rows="5" placeholder="Write your message here…" style="box-sizing:border-box;width:100%;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit;resize:vertical"></textarea><button class="go" type="submit">Send message</button><p id="supportStatus" class="dim" role="status" aria-live="polite"></p></form><p class="dim" style="font-size:12px">Or email <a href="mailto:sasha.whoopkiller@gmail.com" style="color:var(--g)">sasha.whoopkiller@gmail.com</a> directly.</p></div><div class="card"><p class="dim">Accounts and imported data are currently stored only in this browser on this device. They do not sync across devices.</p></div>`);
 
+
+document.querySelector('main').insertAdjacentHTML('beforeend',page('Academy','Academy management · members and performance',
+ `<div class="card hero"><small>ACADEMY OVERVIEW</small><div class="val" id="academyMemberCount">--</div><small>MEMBERS</small><p class="dim" id="academyName">Loading academy…</p></div><div class="card"><div class="top">MEMBER DIRECTORY</div><input id="academySearch" type="search" placeholder="Search athletes…" style="box-sizing:border-box;width:100%;margin:12px 0;background:#202521;border:1px solid #303832;border-radius:10px;padding:12px;color:#fff;font:inherit"><div id="academyMembers"><p class="dim">Only accounts in your academy will appear here.</p></div></div><p class="dim" style="font-size:12px">Member health information is visible only to authorised academy staff. This page does not grant access to accounts outside your academy.</p>`));
 const $=id=>document.getElementById(id);
 let activeUserId=null;const scopedKey=k=>activeUserId?'wk_user_'+activeUserId+'_'+k:k;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(scopedKey(k)))??d}catch(e){return d}};
@@ -80,6 +83,37 @@ function show(name){
 }
 document.querySelector('nav').innerHTML=['Today','Sleep','Recovery','Stress','Strain','Profile'].map(n=>`<button data-t="${n}">${icon(n,'none').replace('var(--none)','inherit')}${n}</button>`).join('');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+async function loadAcademyAdmin(){
+ const nav=document.querySelector('nav');
+ const old=nav.querySelector('[data-t="Academy"]');if(old)old.remove();
+ const {data:memberships,error}=await supabase.from('academy_memberships').select('academy_id,role,academies(name)').eq('user_id',activeUserId);
+ if(error){console.error('Academy membership lookup:',error);return}
+ const staff=(memberships||[]).filter(m=>['coach','admin','master_admin'].includes(m.role));
+ if(!staff.length)return;
+ const m=staff[0];
+ const b=document.createElement('button');b.dataset.t='Academy';b.textContent='Academy';nav.appendChild(b);b.onclick=()=>{show('Academy');renderAcademyMembers(staff)};
+ el('academyName').textContent=m.academies?.name||'Your academy';
+}
+async function renderAcademyMembers(staff){
+ const host=el('academyMembers');host.innerHTML='<p class="dim">Loading members…</p>';
+ const ids=[...new Set(staff.map(x=>x.academy_id))];
+ const {data:links,error:linkError}=await supabase.from('academy_memberships').select('academy_id,user_id,role').in('academy_id',ids);
+ if(linkError){host.textContent='Could not load academy memberships: '+linkError.message;return}
+ const userIds=[...new Set((links||[]).map(x=>x.user_id))];
+ if(!userIds.length){host.textContent='No members have joined this academy yet.';el('academyMemberCount').textContent='0';return}
+ const {data:profiles,error}=await supabase.from('profiles').select('id,full_name,country,region').in('id',userIds);
+ if(error){host.textContent='Could not load member profiles: '+error.message;return}
+ const rows=(profiles||[]).map(p=>({...p,role:links.find(x=>x.user_id===p.id)?.role||'athlete'}));
+ el('academyMemberCount').textContent=String(rows.length);
+ const draw=()=>{
+  const q=(el('academySearch').value||'').trim().toLowerCase();
+  const shown=rows.filter(p=>(p.full_name||'').toLowerCase().includes(q));
+  host.innerHTML=shown.length?shown.map(p=>'<div class="row" style="align-items:center;border-top:1px solid #292f2a;padding:12px 0"><span><b>'+escapeAcademyText(p.full_name||'Unnamed member')+'</b><br><small>'+escapeAcademyText([p.region,p.country].filter(Boolean).join(', ')||'Location not provided')+'</small></span><span style="color:var(--g)">'+escapeAcademyText(p.role)+'</span></div>').join(''):'<p class="dim">No matching members.</p>';
+ };
+ el('academySearch').oninput=draw;draw();
+}
+function escapeAcademyText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 
 function totals(){
  // Heart-rate samples alone are not sufficient to calculate WHOOP strain or resting HR.
@@ -487,6 +521,7 @@ async function loadCloudData(userId){
   profile=created;
  }
  account={name:profile.full_name||'',email:user?.email||''};
+ await loadAcademyAdmin();
  el('accountName').textContent=account.name||'Account connected';
  el('accountEmail').textContent=account.email;
  el('accountStatus').textContent='Secure cloud account · data sync enabled';
