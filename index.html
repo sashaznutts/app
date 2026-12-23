@@ -328,7 +328,7 @@ async function again(){
   const c=await (await g.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
   c.oncharacteristicvaluechanged=e=>read(e.target.value);
   await c.startNotifications();
-  $('dot').style.color='var(--g)';
+  document.getElementById('dot').style.color='var(--g)';
  }catch(e){setTimeout(again,5000)}
 }
 const baseRead=read;
@@ -339,7 +339,7 @@ read=function(x){
   device.addEventListener('gattserverdisconnected',again);
   device.gatt.getPrimaryService('battery_service').then(s=>s.getCharacteristic('battery_level')).then(c=>c.readValue()).then(v=>batt=v.getUint8(0)).catch(()=>{});
  }
- if(batt!=null)$('status').textContent+=' · battery '+batt+'%';
+ if(batt!=null)document.getElementById('status').textContent+=' · battery '+batt+'%';
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&device)navigator.wakeLock?.request('screen').catch(()=>{})});
 
@@ -430,7 +430,7 @@ function applyImportedHistory(){
 function renderTrendCharts(rows){
  const specs=[['sleepTrend','sleepHours','Sleep duration','h',12],['recoveryTrend','recovery','Recovery','%',100],['strainTrend','strain','Strain','',21]];
  for(const [id,key,label,unit,max] of specs){
-  const el=$(id);if(!el)continue;
+  const el=document.getElementById(id);if(!el)continue;
   const items=rows.filter(r=>typeof r[key]==='number'&&Number.isFinite(r[key])).slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
   if(!items.length){el.innerHTML='<p class="dim">No '+label.toLowerCase()+' history available yet. Import records containing this metric to see a trend.</p>';continue;}
   const vals=items.map(r=>Math.max(0,Math.min(max,r[key]))),gap=3,bw=Math.max(2,(100-gap*(vals.length-1))/vals.length);
@@ -439,7 +439,7 @@ function renderTrendCharts(rows){
  }
 }
 function renderStressHistory(rows){
- const el=$('stressHistory');if(!el)return;
+ const el=document.getElementById('stressHistory');if(!el)return;
  const items=rows.filter(r=>typeof r.stressScore==='number'&&Number.isFinite(r.stressScore)).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
  if(!items.length){el.innerHTML='<p class="dim">No physiological stress history available. Import a compatible data export to see measured records.</p>';return;}
  el.innerHTML=items.map(r=>'<div class="row"><span>'+r.date+'</span><b>'+r.stressScore+'</b></div>').join('');
@@ -447,22 +447,22 @@ function renderStressHistory(rows){
 function importedSummary(){
  const all=load(importedKey,[]),rows=load(historyRowsKey,[]);
  const files=all.length,dates=rows.map(x=>x.date).filter(Boolean).sort();
- $('importStatus').textContent=files?files+' CSV file(s) saved on this device.':'No history imported yet.';
- if(!rows.length){$('historySummary').textContent=files?'Files saved, but no dated metric records were recognized. Check that you selected WHOOP CSV export files.':'After importing, your past WHOOP metrics will appear here.';return}
+ document.getElementById('importStatus').textContent=files?files+' CSV file(s) saved on this device.':'No history imported yet.';
+ if(!rows.length){document.getElementById('historySummary').textContent=files?'Files saved, but no dated metric records were recognized. Check that you selected WHOOP CSV export files.':'After importing, your past WHOOP metrics will appear here.';return}
  const vals=k=>rows.map(x=>x[k]).filter(x=>typeof x==='number'&&Number.isFinite(x));
  const mean=k=>{const a=vals(k);return a.length?(a.reduce((s,n)=>s+n,0)/a.length):null};
  const fmt=(n,d=0)=>n==null?'—':n.toFixed(d);
- $('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h · Steps: '+fmt(mean('steps'),0)+'<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
+ document.getElementById('historySummary').innerHTML='<b>Imported history: '+rows.length.toLocaleString()+' dated records</b><br>'+dates[0]+' to '+dates[dates.length-1]+'<br>Average recovery: '+fmt(mean('recovery'),1)+'% · HRV: '+fmt(mean('hrv'),1)+' ms · Resting HR: '+fmt(mean('rhr'),1)+' bpm<br>Average strain: '+fmt(mean('strain'),1)+' · Sleep: '+fmt(mean('sleepHours'),1)+' h · Steps: '+fmt(mean('steps'),0)+'<br><br><b>Latest records</b><br>'+rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).map(x=>x.date+' · Recovery '+fmt(x.recovery,0)+'% · HRV '+fmt(x.hrv,0)+' ms · RHR '+fmt(x.rhr,0)+' bpm · Strain '+fmt(x.strain,1)).join('<br>');
  applyImportedHistory();
 }
-$('addWhoopData').onclick=()=>$('whoopFiles').click();
-function refreshImportControls(){const n=load(importedKey,[]).length,rows=load(historyRowsKey,[]).length,skipped=load('whoop_no_data_v1',false);$('importStatus').textContent=n?`WHOOP data added · ${n} CSV file(s), ${rows} dated records`:skipped?'No past WHOOP data added. You can import it later.':'No WHOOP data added yet.';$('importStatus').style.display=n?'none':'block';$('removeWhoopData').disabled=!n;$('removeWhoopData').style.opacity=n?'1':'.45';$('noWhoopData').style.display=n||skipped?'none':'block'}
-$('noWhoopData').onclick=()=>{save('whoop_no_data_v1',true);refreshImportControls()};
-$('removeWhoopData').onclick=()=>{if(!load(importedKey,[]).length)return;if(!confirm('Remove all imported WHOOP data from this account?'))return;save(importedKey,[]);save(historyRowsKey,[]);save('whoop_no_data_v1',false);localStorage.removeItem(scopedKey('wk_dashboard_imported_v1'));location.reload()};
-$('supportForm').onsubmit=e=>{e.preventDefault();const email=$('supportEmail').value.trim(),message=$('supportMessage').value.trim();location.href='mailto:sasha.whoopkiller@gmail.com?subject='+encodeURIComponent('WHOOP-KILLER support request')+'&body='+encodeURIComponent('From: '+email+'\\n\\n'+message)};
-$('whoopFiles').onchange=async e=>{
+document.getElementById('addWhoopData').onclick=()=>document.getElementById('whoopFiles').click();
+function refreshImportControls(){const n=load(importedKey,[]).length,rows=load(historyRowsKey,[]).length,skipped=load('whoop_no_data_v1',false);document.getElementById('importStatus').textContent=n?`WHOOP data added · ${n} CSV file(s), ${rows} dated records`:skipped?'No past WHOOP data added. You can import it later.':'No WHOOP data added yet.';document.getElementById('importStatus').style.display=n?'none':'block';document.getElementById('removeWhoopData').disabled=!n;document.getElementById('removeWhoopData').style.opacity=n?'1':'.45';document.getElementById('noWhoopData').style.display=n||skipped?'none':'block'}
+document.getElementById('noWhoopData').onclick=()=>{save('whoop_no_data_v1',true);refreshImportControls()};
+document.getElementById('removeWhoopData').onclick=()=>{if(!load(importedKey,[]).length)return;if(!confirm('Remove all imported WHOOP data from this account?'))return;save(importedKey,[]);save(historyRowsKey,[]);save('whoop_no_data_v1',false);localStorage.removeItem(scopedKey('wk_dashboard_imported_v1'));location.reload()};
+document.getElementById('supportForm').onsubmit=e=>{e.preventDefault();const email=document.getElementById('supportEmail').value.trim(),message=document.getElementById('supportMessage').value.trim();location.href='mailto:sasha.whoopkiller@gmail.com?subject='+encodeURIComponent('WHOOP-KILLER support request')+'&body='+encodeURIComponent('From: '+email+'\\n\\n'+message)};
+document.getElementById('whoopFiles').onchange=async e=>{
  const files=[...(e.target.files||[])];if(!files.length)return;
- $('importStatus').textContent='Reading WHOOP export…';
+ document.getElementById('importStatus').textContent='Reading WHOOP export…';
  const all=load(importedKey,[]),known=new Set(all.map(x=>x.name+'|'+x.size));
  const mapped=load(historyRowsKey,[]);let added=0,recognized=0;
  for(const file of files){
@@ -475,51 +475,51 @@ $('whoopFiles').onchange=async e=>{
   }catch(err){console.error('WHOOP import failed',file.name,err)}
  }
  save(importedKey,all);save(historyRowsKey,mapped);save('whoop_no_data_v1',false);importedSummary();applyImportedHistory();
- if(added)$('importStatus').textContent+=' Added '+added+' file(s); recognized '+recognized.toLocaleString()+' dated metric records.';
- else $('importStatus').textContent+=' No new files; selected files were already imported.';
+ if(added)document.getElementById('importStatus').textContent+=' Added '+added+' file(s); recognized '+recognized.toLocaleString()+' dated metric records.';
+ else document.getElementById('importStatus').textContent+=' No new files; selected files were already imported.';
  e.target.value='';refreshImportControls();
 };
-if($('exportWhoop'))$('exportWhoop').onclick=()=>{
+if(document.getElementById('exportWhoop'))document.getElementById('exportWhoop').onclick=()=>{
  const rows=load(historyRowsKey,[]);
- if(!rows.length){$('importStatus').textContent='There is no imported history to export yet.';return}
+ if(!rows.length){document.getElementById('importStatus').textContent='There is no imported history to export yet.';return}
  const columns=[...new Set(rows.flatMap(row=>Object.keys(row&&typeof row==='object'?row:{})))];
  const cell=value=>{if(value===null||value===undefined)return '';const raw=typeof value==='object'?JSON.stringify(value):String(value);return '"'+raw.replace(/"/g,'""')+'"';};
  const csv=[columns.map(cell).join(','),...rows.map(row=>columns.map(key=>cell(row[key])).join(','))].join('\\r\\n');
  const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='whoop-killer-health-data.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- $('importStatus').textContent='Exported '+rows.length+' records as CSV.';
+ document.getElementById('importStatus').textContent='Exported '+rows.length+' records as CSV.';
 };
 rebuildNormalizedHistory();importedSummary();applyImportedHistory();refreshImportControls();
 // Multi-user local accounts. Each user's app data is kept in a separate local storage namespace.
 const profileKey='wk_profile_v1',authKey='wk_accounts_v2';
-const gate=$('onboarding');
+const gate=document.getElementById('onboarding');
 function loadAuth(){try{return JSON.parse(localStorage.getItem(authKey)||'{}')}catch(e){return {}}}
 function saveAuth(a){localStorage.setItem(authKey,JSON.stringify(a))}
 async function passwordHash(p){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function showGate(id){gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));$(id).classList.add('on')}
+function showGate(id){gate.classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on')}
 function finishSetup(){gate.classList.remove('on');document.querySelector('main').style.display='';document.querySelector('nav').style.display=''}
 let account=null,editingAccount=false;
-function refreshAccount(){account=window.activeUserId?load(profileKey,null):null;$('accountName').textContent=account?.name||'No account connected';$('accountEmail').textContent=account?.email||'';$('accountStatus').textContent=account?'Signed in on this device':'You are signed out';$('connectAccount').textContent=account?'Account connected':'Sign in to your account'}
+function refreshAccount(){account=window.activeUserId?load(profileKey,null):null;document.getElementById('accountName').textContent=account?.name||'No account connected';document.getElementById('accountEmail').textContent=account?.email||'';document.getElementById('accountStatus').textContent=account?'Signed in on this device':'You are signed out';document.getElementById('connectAccount').textContent=account?'Account connected':'Sign in to your account'}
 function activateAccount(email){window.activeUserId=email.toLowerCase();const p=loadAuth()[window.activeUserId].profile;me={age:p.age,kg:p.weight,sex:'m'};save(profileKey,p);save('me',me);data={tag:'NO DATA',rec:'--',sleep:'--',strain:'--',kcal:'--',rhr:'--',hrv:'--',steps:'--',rest:'--',score:'--',spo2:'--',resp:'--',skinTemp:'--',vo2:'--',stress:'--',awakeMinutes:'--',lightMinutes:'--',deepMinutes:'--',remMinutes:'--',sleepStart:'--',wakeTime:'--'};history=load('history',[]);rebuildNormalizedHistory();importedSummary();applyImportedHistory();update();refreshAccount();refreshImportControls();finishSetup()}
-$('createProfile').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),a=loadAuth();const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email};if(editingAccount){if(!window.activeUserId||!a[window.activeUserId])return;if(email!==window.activeUserId&&a[email]){alert('That email is already used by another account.');return}const entry=a[window.activeUserId];delete a[window.activeUserId];entry.profile=p;if(password){entry.passwordHash=await passwordHash(password)}a[email]=entry;saveAuth(a);window.activeUserId=email;save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});editingAccount=false;refreshAccount();refreshImportControls();finishSetup();return}if(a[email]){alert('An account with this email already exists. Please sign in.');showGate('signinStep');return}a[email]={profile:p,passwordHash:await passwordHash(password),createdAt:new Date().toISOString()};saveAuth(a);activateAccount(email)};
-$('signinForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(String(f.get('password')))){$('signinError').textContent='Email or password is incorrect.';return}activateAccount(email)};
-$('showSignin').onclick=()=>showGate('signinStep');$('backSignup').onclick=()=>showGate('profileStep');
-$('toggleSignupPassword').onclick=()=>{const i=$('signupPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSignupPassword').textContent=v?'Hide':'Show'};
-$('toggleSigninPassword').onclick=()=>{const i=$('signinPassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleSigninPassword').textContent=v?'Hide':'Show'};
+document.getElementById('createProfile').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),a=loadAuth();const p={name:String(f.get('name')).trim(),age:Number(f.get('age')),weight:Number(f.get('weight')),height:Number(f.get('height')),country:String(f.get('country')).trim(),location:String(f.get('location')).trim(),email};if(editingAccount){if(!window.activeUserId||!a[window.activeUserId])return;if(email!==window.activeUserId&&a[email]){alert('That email is already used by another account.');return}const entry=a[window.activeUserId];delete a[window.activeUserId];entry.profile=p;if(password){entry.passwordHash=await passwordHash(password)}a[email]=entry;saveAuth(a);window.activeUserId=email;save(profileKey,p);save('me',{age:p.age,kg:p.weight,sex:'m'});editingAccount=false;refreshAccount();refreshImportControls();finishSetup();return}if(a[email]){alert('An account with this email already exists. Please sign in.');showGate('signinStep');return}a[email]={profile:p,passwordHash:await passwordHash(password),createdAt:new Date().toISOString()};saveAuth(a);activateAccount(email)};
+document.getElementById('signinForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(String(f.get('password')))){document.getElementById('signinError').textContent='Email or password is incorrect.';return}activateAccount(email)};
+document.getElementById('showSignin').onclick=()=>showGate('signinStep');document.getElementById('backSignup').onclick=()=>showGate('profileStep');
+document.getElementById('toggleSignupPassword').onclick=()=>{const i=document.getElementById('signupPassword'),v=i.type==='password';i.type=v?'text':'password';document.getElementById('toggleSignupPassword').textContent=v?'Hide':'Show'};
+document.getElementById('toggleSigninPassword').onclick=()=>{const i=document.getElementById('signinPassword'),v=i.type==='password';i.type=v?'text':'password';document.getElementById('toggleSigninPassword').textContent=v?'Hide':'Show'};
 window.activeUserId=null;account=null;editingAccount=false;document.getElementById('onboarding').classList.add('on');document.querySelector('main').style.display='none';document.querySelector('nav').style.display='none';document.querySelectorAll('#onboarding .step').forEach(x=>x.classList.remove('on'));document.getElementById('profileStep').classList.add('on');refreshAccount();
 // Explicitly bind the Profile actions after the page UI has been created.
-$('connectAccount').onclick=()=>{editingAccount=false;$('signinError').textContent='';showGate('signinStep')};
-$('editAccount').onclick=()=>{if(!window.activeUserId){editingAccount=false;showGate('signinStep');return}const entry=loadAuth()[window.activeUserId];if(!entry){alert('Please sign in again to edit your profile.');showGate('signinStep');return}account=entry.profile;editingAccount=true;const f=$('createProfile');for(const key of ['name','age','weight','height','country','location','email'])if(f.elements[key])f.elements[key].value=account[key]??'';f.elements.password.value='';f.elements.password.required=false;f.elements.password.placeholder='Leave blank to keep your current password';showGate('profileStep')};
-$('disconnectAccount').onclick=()=>{if(!window.activeUserId){alert('You are already signed out.');showGate('signinStep');return}if(!confirm('Log out of WHOOP-KILLER? Your data will stay saved on this device.'))return;window.activeUserId=null;account=null;editingAccount=false;refreshAccount();showGate('signinStep')};
+document.getElementById('connectAccount').onclick=()=>{editingAccount=false;document.getElementById('signinError').textContent='';showGate('signinStep')};
+document.getElementById('editAccount').onclick=()=>{if(!window.activeUserId){editingAccount=false;showGate('signinStep');return}const entry=loadAuth()[window.activeUserId];if(!entry){alert('Please sign in again to edit your profile.');showGate('signinStep');return}account=entry.profile;editingAccount=true;const f=document.getElementById('createProfile');for(const key of ['name','age','weight','height','country','location','email'])if(f.elements[key])f.elements[key].value=account[key]??'';f.elements.password.value='';f.elements.password.required=false;f.elements.password.placeholder='Leave blank to keep your current password';showGate('profileStep')};
+document.getElementById('disconnectAccount').onclick=()=>{if(!window.activeUserId){alert('You are already signed out.');showGate('signinStep');return}if(!confirm('Log out of WHOOP-KILLER? Your data will stay saved on this device.'))return;window.activeUserId=null;account=null;editingAccount=false;refreshAccount();showGate('signinStep')};
 let pendingDeleteEmail=null;
-$('deleteAccount').onclick=()=>{pendingDeleteEmail=null;$('deleteForm').reset();$('deleteError').textContent='';showGate('deleteStep')};
-$('deleteForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(password)){$('deleteError').textContent='The email or password is incorrect. Nothing has been deleted.';return}pendingDeleteEmail=email;showGate('confirmDeleteStep')};
-$('confirmDelete').onclick=()=>{if(!pendingDeleteEmail)return;const id=pendingDeleteEmail,a=loadAuth();if(!a[id]){alert('This account could not be found.');return}delete a[id];saveAuth(a);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('wk_user_'+id+'_')||k===profileKey))localStorage.removeItem(k)}pendingDeleteEmail=null;window.activeUserId=null;account=null;editingAccount=false;refreshAccount();alert('Your account and its data on this device have been deleted.');showGate('profileStep')};
-$('cancelDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
-$('cancelConfirmDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
-$('toggleDeletePassword').onclick=()=>{const i=$('deletePassword'),v=i.type==='password';i.type=v?'text':'password';$('toggleDeletePassword').textContent=v?'Hide':'Show'};
-$('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),status=$('supportStatus');if(!form.reportValidity())return;button.disabled=true;button.textContent='Sending…';status.textContent='Sending your message securely…';status.style.color='var(--muted)';try{const payload={name:account?.name||'WHOOP-KILLER user',email:$('supportEmail').value.trim(),message:$('supportMessage').value.trim(),_subject:'WHOOP-KILLER support request'};const response=await fetch('https://formsubmit.co/ajax/sasha.whoopkiller@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});let result={};try{result=await response.json()}catch(_){}if(!response.ok||result.success===false||result.success===undefined&&result.message&&/error|invalid/i.test(result.message)){throw new Error(result.message||'The message could not be sent. Please try again.')}form.reset();status.textContent='Thank you for contacting WHOOP-KILLER support. Your message has been received. Our team will reply within 48 hours.';status.style.color='var(--g)'}catch(err){status.textContent='We could not send your message right now. Please try again later or email sasha.whoopkiller@gmail.com.';status.style.color='var(--o)'}finally{button.disabled=false;button.textContent='Send message'}};
-$('startConnect').onclick=()=>{finishSetup();$('connect').click()};$('skipConnect').onclick=finishSetup;
+document.getElementById('deleteAccount').onclick=()=>{pendingDeleteEmail=null;document.getElementById('deleteForm').reset();document.getElementById('deleteError').textContent='';showGate('deleteStep')};
+document.getElementById('deleteForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||''),entry=loadAuth()[email];if(!entry||entry.passwordHash!==await passwordHash(password)){document.getElementById('deleteError').textContent='The email or password is incorrect. Nothing has been deleted.';return}pendingDeleteEmail=email;showGate('confirmDeleteStep')};
+document.getElementById('confirmDelete').onclick=()=>{if(!pendingDeleteEmail)return;const id=pendingDeleteEmail,a=loadAuth();if(!a[id]){alert('This account could not be found.');return}delete a[id];saveAuth(a);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('wk_user_'+id+'_')||k===profileKey))localStorage.removeItem(k)}pendingDeleteEmail=null;window.activeUserId=null;account=null;editingAccount=false;refreshAccount();alert('Your account and its data on this device have been deleted.');showGate('profileStep')};
+document.getElementById('cancelDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
+document.getElementById('cancelConfirmDelete').onclick=()=>{pendingDeleteEmail=null;showGate('signinStep')};
+document.getElementById('toggleDeletePassword').onclick=()=>{const i=document.getElementById('deletePassword'),v=i.type==='password';i.type=v?'text':'password';document.getElementById('toggleDeletePassword').textContent=v?'Hide':'Show'};
+document.getElementById('supportForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),status=document.getElementById('supportStatus');if(!form.reportValidity())return;button.disabled=true;button.textContent='Sending…';status.textContent='Sending your message securely…';status.style.color='var(--muted)';try{const payload={name:account?.name||'WHOOP-KILLER user',email:document.getElementById('supportEmail').value.trim(),message:document.getElementById('supportMessage').value.trim(),_subject:'WHOOP-KILLER support request'};const response=await fetch('https://formsubmit.co/ajax/sasha.whoopkiller@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});let result={};try{result=await response.json()}catch(_){}if(!response.ok||result.success===false||result.success===undefined&&result.message&&/error|invalid/i.test(result.message)){throw new Error(result.message||'The message could not be sent. Please try again.')}form.reset();status.textContent='Thank you for contacting WHOOP-KILLER support. Your message has been received. Our team will reply within 48 hours.';status.style.color='var(--g)'}catch(err){status.textContent='We could not send your message right now. Please try again later or email sasha.whoopkiller@gmail.com.';status.style.color='var(--o)'}finally{button.disabled=false;button.textContent='Send message'}};
+document.getElementById('startConnect').onclick=()=>{finishSetup();document.getElementById('connect').click()};document.getElementById('skipConnect').onclick=finishSetup;
 
 </script>
 
